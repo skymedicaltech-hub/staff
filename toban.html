@@ -1092,7 +1092,11 @@ html.zoomed #rWrap{touch-action:auto}
 #rWrap .cmrow.csel{border-color:#F08A24}
 
 /* 右上の版数 */
-#rWrap .hello::after,#wWrap .hello::after{content:"Ver 12.108.0";position:absolute;top:6px;right:20px;font-family:"Outfit",sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;color:#538AAE;pointer-events:none}
+#rWrap .hello::after,#wWrap .hello::after{content:"Ver 12.118.0";position:absolute;top:6px;right:20px;font-family:"Outfit",sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;color:#538AAE;pointer-events:none}
+/* Ver12.118.0：練習モードの帯（いちばん上。押せない） */
+#pmBar{position:fixed;top:0;left:0;right:0;z-index:2000;background:#E67E22;color:#fff;font-size:12px;font-weight:700;line-height:16px;text-align:center;padding:3px 6px;pointer-events:none;letter-spacing:.02em}
+html.pm body{padding-top:22px}
+html.pm #rWrap .head.stk{top:22px}
 
 /* ---------- 文字の大きさ（Ver11.11.0）。変えるのは文字だけ。枠・ボタン・並びは標準のまま ---------- */
 html[data-fs="l"]{--fs:1.3}
@@ -1151,7 +1155,7 @@ html[data-fs] #rWrap .month .arrows{flex:none}
 </style>
 </head>
 <body>
-<!-- 看護師当番 スマホアプリ「当番」 Ver12.108.0（当番表・申し込み・希望・アンケート）。GitHub Pages に toban.html として置きます -->
+<!-- 看護師当番 スマホアプリ「当番」 Ver12.118.0（当番表・申し込み・希望・アンケート）。GitHub Pages に toban.html として置きます -->
 <div id="rWrap"><div id="rApp"><div class="msg">読み込んでいます…</div></div><div class="sheet-bg" id="sheetBg"></div><div class="sheet" id="sheet"></div><div class="confirm" id="confirm"></div></div>
 <div id="wWrap" style="display:none"><div id="wApp"><div class="msg">読み込んでいます…</div></div></div>
 <div id="regBar" style="display:none"><button onclick="regPortal()">スタッフアプリ（入口アプリ）に登録する</button><br>スマホのカメラでQRコードを読んだ人用です。<br>押したあと、スタッフアプリで「QRコードを読んでください」と出るときは、<br>スタッフアプリを開き、その中のカメラでQRカードを読み取ってください<br><a href="#" onclick="regDone();return false">スタッフアプリから開けるようになった人は、ここを押すとこのボタンが消えます</a><br>（このボタンは、QRコードをはじめて読んでから10分たつと出なくなります）</div>
@@ -1174,24 +1178,25 @@ html[data-fs] #rWrap .month .arrows{flex:none}
 function demoBackend(){
 const load=()=>JSON.parse(SS.get('toban_demo')||'{}'), save=d=>SS.set('toban_demo',JSON.stringify(d));
 function sh(name){ return {
+  getName(){ return name; },
   getLastRow(){ return (load()[name]||[]).length; },
   getRange(r,c,nr,nc){ return {
     setValues(v){ const d=load(); const a=d[name]||[]; for(let i=0;i<nr;i++){ a[r-1+i]=a[r-1+i]||[]; for(let j=0;j<nc;j++) a[r-1+i][c-1+j]=v[i][j]; } d[name]=a; save(d); return this; },
     getValues(){ const a=load()[name]||[]; const o=[]; for(let i=0;i<nr;i++){ const row=a[r-1+i]||[]; o.push(Array.from({length:nc},(_,j)=>row[c-1+j]===undefined?'':row[c-1+j])); } return o; },
     clearContent(){ const d=load(); const a=d[name]||[]; a.splice(r-1,nr); d[name]=a; save(d); return this; },
     setNumberFormat(){ return this; } }; } }; }
-const SpreadsheetApp={getActiveSpreadsheet(){ return { getSheetByName(n){ return load()[n]?sh(n):null; }, insertSheet(n){ const d=load(); d[n]=[]; save(d); return sh(n); } }; }};
+const SpreadsheetApp={getActiveSpreadsheet(){ return { getSheetByName(n){ return load()[n]?sh(n):null; }, insertSheet(n){ const d=load(); d[n]=[]; save(d); return sh(n); }, deleteSheet(x){ const d=load(); delete d[x.getName()]; save(d); } }; }};
 const PropertiesService={getScriptProperties(){ return { getProperty(k){ return SS.get('toban_demo_'+k); }, setProperty(k,v){ SS.set('toban_demo_'+k,v); }, deleteProperty(k){ SS.del('toban_demo_'+k); } }; }};
 const LockService={getScriptLock(){ return {waitLock(){}, releaseLock(){}}; }};
 const Utilities={formatDate(d,tz,f){ const p=n=>('0'+n).slice(-2); const ds=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); return f==='yyyy-MM-dd'?ds:ds+' '+p(d.getHours())+':'+p(d.getMinutes()); }};
 const ContentService={MimeType:{JSON:1}, createTextOutput(s){ return {setMimeType(){ return {getContent(){ return s; }}; }}; }};
 
 /**
- * 看護師当番 スマホアプリ用 GAS  Ver12.108.0（当番管理・スマホアプリ「当番」と同じ版数）
+ * 看護師当番 スマホアプリ用 GAS  Ver12.118.0（当番管理・スマホアプリ「当番」と同じ版数）
  * スプレッドシートの「拡張機能 → Apps Script」に貼り付けて使います。
  * ファイルはこのコード（コード.gs）だけです。看護師さんのスマホアプリ「当番」は GitHub Pages（toban.html）に置き、ここを呼びます。
  */
-const VER = '12.108.0';
+const VER = '12.118.0';
 const SH = {nurses:'看護師', wishes:'希望', months:'受付', roster:'当番表', survey:'アンケート', changes:'当番の変更', jchg:'事務の当番の変更', frames:'カレンダーの枠', duty:'カレンダー用当番表', calstaff:'カレンダーの担当者', clerks:'事務', jroster:'事務の当番表', leave:'休み', calreq:'カレンダーからの申請'};
 const HEAD = {
   nurses: ['id','名前','合言葉','有効','早出','CS','入れない曜日（早出）','特別に入れる日','入れない曜日（CS）','リーダー（休みの許可）'],
@@ -1220,11 +1225,25 @@ const nCount_ = v => { v = normW_(v); return okW_(v) ? (v[0] === 'n') + (v[1] ==
    1回の呼び出しの間だけ読んだ中身を置いておく（速くするため）。書きこむ窓口では使わない */
 let RC_ = null;
 function once_(f){ if (RC_) return f(); RC_ = {}; try { return f(); } finally { RC_ = null; } }
+/* ===== Ver12.118.0：練習モード（院長が決めた 2026-11-30） =====
+   運用を始める前に、スタッフ全員がいっしょに当番の交代・休みの申請などを練習するためのもの。
+   ・当番管理（院長のPC）の「練習を始める」で、プロパティ PRACTICE に {on, from, to, at} を置き、今日から2週間分の練習用の当番表（看護師・事務）を作る。
+   ・練習中、スマホからの呼び出し（NURSE_FN）は、下の PRAC_KEYS のシートを「練習_○○」のシートに切りかえて読み書きする（本物のシートにはさわらない）。
+     名簿・合言葉・枠・受付・カレンダーの担当者は本物を読む（書きかえない）。使い始める月（START_YM）は見ない（練習の当番表は今の日付で動かすため）。
+   ・内視鏡カレンダー（endoscSync）と当番管理（admin_）は、いつも本物のシートを使う＝練習の中身はカレンダーへ行かない。
+   ・練習中は、スマホから本物は動かせない（院長が決めた）。スマホは送るたびに、自分がいま練習の画面か（pm）を付ける。GASの状態とちがえば受け付けない。
+   ・「練習を終わる」で、練習_のシートを全部消して、PRACTICE を消す（院長が決めた：終わったらすぐ消す）。
+   院外（このスプレッドシート）に一時的に増えるもの：練習の当番表・交代・休みの記録（スタッフの名前と練習の当番。区分C。院長了承 2026-11-30） */
+const PRAC_KEYS = {roster:1, changes:1, leave:1, jroster:1, jchg:1, wishes:1, survey:1, duty:1, calreq:1};
+const PRAC_PRE = '練習_';
+var PR_ = false;   /* いまの呼び出しが練習のシートを使うか（doPost で毎回決める） */
+function pracState_(){ try { const o = JSON.parse(PropertiesService.getScriptProperties().getProperty('PRACTICE') || 'null'); return o && o.on ? o : null; } catch(e){ return null; } }
 function sheet_(k){
   const ss = RC_ ? (RC_['@ss'] || (RC_['@ss'] = SpreadsheetApp.getActiveSpreadsheet())) : SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName(SH[k]);
+  const nm = (PR_ && PRAC_KEYS[k] ? PRAC_PRE : '') + SH[k];
+  let sh = ss.getSheetByName(nm);
   if (!sh){
-    sh = ss.insertSheet(SH[k]);
+    sh = ss.insertSheet(nm);
     sh.getRange(1,1,1,HEAD[k].length).setValues([HEAD[k]]);
   }
   return sh;
@@ -1627,19 +1646,31 @@ function saveWishes(k, ym, map){
 
 /* ---------- 院長のPCアプリ（TOBAN）からの呼び出し ---------- */
 /* 看護師さんのスマホアプリ（GitHub Pages）から呼べる関数。1つ目の引数はいつも合言葉 */
-const NURSE_FN = {getInit:getInit, getRoster:getRoster, saveWishes:saveWishes, saveSurvey:saveSurvey, askChange:askChange, answerChange:answerChange, cancelChange:cancelChange, setClerkDuty:setClerkDuty, setDutyByBoss:setDutyByBoss, swapDutyByBoss:swapDutyByBoss,
+/* Ver12.118.0：練習モードかどうかだけを返す（スマホが、画面を開いている間ときどき聞く。合言葉が合う人だけ） */
+function pracPing(k){ return (nurseByKey_(k) || clerkByKey_(k) || viewerByKey_(k)) ? {ok:true} : {ok:false, nokey:true, error:BAD_KEY}; }
+const NURSE_FN = {pracPing:pracPing, getInit:getInit, getRoster:getRoster, saveWishes:saveWishes, saveSurvey:saveSurvey, askChange:askChange, answerChange:answerChange, cancelChange:cancelChange, setClerkDuty:setClerkDuty, setDutyByBoss:setDutyByBoss, swapDutyByBoss:swapDutyByBoss,
   leaveAsk:leaveAsk, leaveCancel:leaveCancel, leaveDecide:leaveDecide, leaveSetByBoss:leaveSetByBoss, leaveDelByBoss:leaveDelByBoss, calReqAnswer:calReqAnswer, leaveSelfOk:leaveSelfOk};   /* Ver12.57.0：カレンダーからの申請への返事 */
+const PRAC_READ = {getRoster:1, getInit:1, pracPing:1};   /* 読むだけの呼び出し（練習が始まった・終わったのを、スマホが知るために、いつも通す） */
 function doPost(e){
   let res;
+  PR_ = false;
   try {
     const b = JSON.parse(e.postData.contents);
-    if (b.action === 'endoscSync') res = endoscSync_(b);   /* 内視鏡カレンダーから（ログインなし） */
+    if (b.action === 'endoscSync') res = endoscSync_(b);   /* 内視鏡カレンダーから（ログインなし）。いつも本物 */
     else if (b.fn){
-      const f = NURSE_FN[b.fn];
-      res = f ? f.apply(null, Array.isArray(b.args) ? b.args : []) : {ok:false, error:'わからない操作です：'+b.fn};
-    } else res = admin_(b);
+      const ps = pracState_(), rd = PRAC_READ[b.fn] === 1;
+      PR_ = !!ps;
+      if (!rd && PR_ && b.pm === undefined) res = {ok:false, pmChanged:true, error:'いまは練習モードです。アプリを閉じて、開き直してください。'};   /* 前の版のスマホ */
+      else if (!rd && b.pm !== undefined && (Number(b.pm) === 1) !== PR_) res = {ok:false, pmChanged:true, error:PR_ ? '練習モードが始まりました。画面を読み直します。' : '練習モードが終わりました。画面を読み直します。'};
+      else {
+        const f = NURSE_FN[b.fn];
+        res = f ? f.apply(null, Array.isArray(b.args) ? b.args : []) : {ok:false, error:'わからない操作です：'+b.fn};
+      }
+      if (res && typeof res === 'object' && !Array.isArray(res) && !res.nokey) res.practice = ps ? {from:ps.from, to:ps.to} : false;
+    } else res = admin_(b);   /* 当番管理（院長のPC）から。いつも本物（練習の始め・終わりだけは下の pracStart_・pracEnd_） */
   }
   catch (err) { res = {ok:false, error:String(err && err.message || err)}; }
+  PR_ = false;
   return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
 }
 function admin_(b){
@@ -1663,6 +1694,7 @@ function admin_(b){
     if (b.viewKey) saveViewKey_(b.viewKey); saveAdmKey_(b.admKey); saveStartYM_(b.startYM);   /* Ver11.23.0 */
     saveLeaveCfg_(b.leaveCfg);   /* Ver12.0.0 */
     if (b.action === 'nurses') return {ok:true};
+    if (b.action === 'practice') return practice_(b);   /* Ver12.118.0：練習モード（state・start・end） */
     if (b.action === 'admState') return {ok:true, set:!!P.getProperty('ADM_KEY')};   /* アプリ管理者のQRが使えるか（Ver11.8.0） */
     if (b.action === 'publish'){
       upsert_('months', b.ym, [b.ym, b.deadline, JSON.stringify(b.cfg || {})]);
@@ -1743,6 +1775,69 @@ function admin_(b){
   } finally {
     lock.releaseLock();
   }
+}
+/* ===== Ver12.118.0：練習モードの始め・終わり（当番管理から。ADMIN の合言葉が合うときだけ） ===== */
+function practice_(b){
+  const P = PropertiesService.getScriptProperties();
+  if (b.op === 'start'){
+    pracClear_();
+    PR_ = true;
+    let st; try { st = pracMake_(Number(b.days) || 14); } finally { PR_ = false; }
+    if (!st.nurseDays && !st.clerkDays) return {ok:false, error:'練習用の当番表を作れませんでした（当番に入れる人がいないか、診療日がありません）。'};
+    const o = {on:1, from:st.from, to:st.to, at:isoNow_()};
+    P.setProperty('PRACTICE', JSON.stringify(o));
+    jBump_();
+    return {ok:true, practice:o, nurseDays:st.nurseDays, clerkDays:st.clerkDays};
+  }
+  if (b.op === 'end'){
+    P.deleteProperty('PRACTICE');
+    pracClear_();
+    jBump_();
+    return {ok:true, practice:false};
+  }
+  const ps = pracState_();
+  return {ok:true, practice:ps || false};
+}
+function pracClear_(){
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  Object.keys(PRAC_KEYS).forEach(k => {
+    const sh = ss.getSheetByName(PRAC_PRE + SH[k]); if (!sh) return;
+    try { ss.deleteSheet(sh); } catch(e){ try { sh.clearContents(); } catch(e2){} }
+  });
+}
+/* 練習用の当番表：今日から n 日。休診日（日曜・祝日・カレンダーの休診）はなし。
+   早出・CS はカレンダーから届いた枠があればそれ、なければ月〜土の早出・月火木金土のCS。
+   看護師（テスト用でない・当番に入れる人）・事務（スマホで使う人）を順番に入れる */
+function pracMake_(n){
+  n = Math.max(7, Math.min(28, Math.round(n)));
+  const F = framesMap_(), N = nurseMap_(), td = today_();
+  const ns = Object.keys(N).map(id => N[id]).filter(x => x.active);
+  const E = ns.filter(x => x.canE), C = ns.filter(x => x.canC);
+  const cl = read_('clerks').filter(r => r[3] === '1').map(r => ({id:r[0], name:r[1]}));
+  const R = {}, J = {}, at = new Date().toISOString();
+  let ie = 0, ic = 0, nd = 0, jd = 0, last = td;
+  const y = +td.slice(0,4), m = +td.slice(5,7), d0 = +td.slice(8,10);
+  for (let i = 0; i < n; i++){
+    const dt = new Date(y, m - 1, d0 + i), ds = dt.getFullYear()+'-'+pad_(dt.getMonth()+1)+'-'+pad_(dt.getDate()), ym = ds.slice(0,7);
+    last = ds;
+    if (clerkOff_(ds, F)) continue;
+    const f = (F[ym] || {})[ds], w = dt.getDay();
+    const hasE = f ? f.egd === true : true, hasC = f ? f.cs === true : w !== 3;
+    const x = {};
+    if (hasE && E.length){ const p = E[ie++ % E.length]; x.early = p.name; x.eId = p.id; }
+    if (hasC && C.length){
+      const p = C[ic++ % C.length]; x.cs = p.name; x.cId = p.id;
+      if (C.length > 1){ const q = C[ic++ % C.length]; x.cs2 = q.id === p.id ? '' : q.name; x.c2Id = q.id === p.id ? '' : q.id; }
+    }
+    if (Object.keys(x).length){ (R[ym] = R[ym] || {})[ds] = x; nd++; }
+    if (cl.length){
+      const a = cl[jd % cl.length], c2 = cl[(jd + 1) % cl.length];
+      (J[ym] = J[ym] || {})[ds] = {early:a.name, eId:a.id, eAt:at, late:c2.name, lId:c2.id, lAt:at}; jd++;
+    }
+  }
+  Object.keys(R).forEach(ym => upsert_('roster', ym, [ym, now_(), JSON.stringify({days:R[ym]})]));
+  Object.keys(J).forEach(ym => upsert_('jroster', ym, [ym, isoNow_(), JSON.stringify({days:J[ym]})]));
+  return {from:td, to:last, nurseDays:nd, clerkDays:jd};
 }
 function saveNurses_(list){
   /* 入れない曜日は早出・CSで別々（Ver10.0.0〜）。前の版のPCアプリは ngDow（両方）だけを送ってくる */
@@ -1933,7 +2028,7 @@ function nurseMap_(){ const m = {}; read_('nurses').forEach(r => { m[r[0]] = {id
 /* Ver11.23.0：当番アプリを使い始める月（START_YM。当番管理が、内視鏡カレンダーの設定 dutyStartMonth を読んで送ってくる）。
    その月より前は、当番管理で確定した当番表を使わない（交換・代わり・院長の変更も受け付けない）。
    スマホには、カレンダーで手で入れた看護師の名前（calstaff）を、見るだけで出す */
-function startYM_(){ return PropertiesService.getScriptProperties().getProperty('START_YM') || ''; }
+function startYM_(){ if (PR_) return ''; return PropertiesService.getScriptProperties().getProperty('START_YM') || ''; }   /* Ver12.118.0：練習中は見ない */
 function saveStartYM_(v){
   if (typeof v !== 'string') return;
   if (v && !/^\d{4}-\d{2}$/.test(v)) return;
@@ -2700,6 +2795,53 @@ let KEY0 = DEMO ? (SS.get('toban_demo_k') || 'kA') : mem('k', QS.get('k'));
 const GAS = mem('s', QS.get('s'));
 const GAS_URL = GAS ? 'https://script.google.com/macros/s/'+GAS+'/exec' : '';
 let demoFn = null;
+/* ===== Ver12.118.0：練習モード（院長が当番管理で始める・終わる。全員のスマホがいっしょに切りかわる） =====
+   PM＝このスマホがいま練習の画面か（前に聞いた答えを toban_pm に覚えておく。正しいのはGASの答え）。
+   ・GASへ送るたびに pm を付ける。GASの答え（practice）とちがったら、覚え書きを直して画面を読み直す。
+   ・練習中は、このスマホの中の覚え書き（見た印・知らせの印・前に見た当番表など）を、本物とは別の名前（toban_p_○○）にする。
+     練習が終わったら、その別の名前の分は消す（本物の印にまざらないように）。
+   ・画面を開いている間は2分に1回と、アプリにもどったとき（20秒あけて）、練習かどうかだけを聞く（pracPing）。 */
+let PM = false, PMR = null;
+try { PM = localStorage.getItem('toban_pm') === '1'; PMR = JSON.parse(localStorage.getItem('toban_pmr') || 'null'); } catch(e){}
+function LSK(k){ return PM ? 'toban_p_' + String(k).slice(6) : k; }
+function pmDropLocal(){ try { Object.keys(localStorage).filter(k => k.indexOf('toban_p_') === 0).forEach(k => localStorage.removeItem(k)); } catch(e){} }
+function pmBar(){
+  try {
+    document.documentElement.classList.toggle('pm', PM);
+    let el = document.getElementById('pmBar');
+    if (!PM){ if (el) el.remove(); return; }
+    if (!el){ el = document.createElement('div'); el.id = 'pmBar'; document.body.appendChild(el); }
+    const md = v => { const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(String(v || '')); return m ? (+m[1])+'/'+(+m[2]) : ''; };
+    el.textContent = '練習モード' + (PMR && PMR.from ? '　' + md(PMR.from) + '〜' + md(PMR.to) : '') + '（本物ではありません）';
+  } catch(e){}
+}
+let pmReloading = false;
+function pmSync(r){
+  if (DEMO || !r || typeof r !== 'object' || pmReloading) return false;
+  if (r.practice === undefined && !r.pmChanged) return false;
+  const on = r.practice === undefined ? !PM : !!r.practice;
+  if (r.practice) { PMR = {from:r.practice.from, to:r.practice.to}; try { localStorage.setItem('toban_pmr', JSON.stringify(PMR)); } catch(e){} }
+  if (on === PM) { pmBar(); return false; }
+  /* 切りかわった：覚え書きを直して読み直す（同じ画面のまま続けると、本物と練習がまざるため） */
+  try {
+    const n = Number(SS.get('toban_pmrl') || 0), t = Number(SS.get('toban_pmrt') || 0);
+    if (Date.now() - t < 15000 && n >= 2) return false;   /* 読み直しが続くときは止める（覚え書きが使えないスマホなど） */
+    SS.set('toban_pmrl', String(Date.now() - t < 15000 ? n + 1 : 1)); SS.set('toban_pmrt', String(Date.now()));
+    if (on) localStorage.setItem('toban_pm', '1'); else { localStorage.removeItem('toban_pm'); localStorage.removeItem('toban_pmr'); pmDropLocal(); }
+  } catch(e){}
+  pmReloading = true;
+  try { alert(on ? '練習モードが始まりました。\n練習用の当番表に切りかわります。本物の当番表・休みには影響しません。' : '練習モードが終わりました。\n本物の当番表にもどります。練習の記録は消えました。'); } catch(e){}
+  location.reload();
+  return true;
+}
+let pmLast = Date.now();
+function pmPing(){
+  if (DEMO || !GAS_URL || !KEY0 || pmReloading || document.hidden) return;
+  pmLast = Date.now();
+  fetch(GAS_URL, {method:'POST', body:JSON.stringify({fn:'pracPing', args:[KEY0], pm:PM ? 1 : 0})}).then(r => r.json()).then(r => { if (r && r.ok) pmSync(r); }).catch(() => {});
+}
+setInterval(pmPing, 120000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - pmLast > 20000) pmPing(); });
 /* ===== Ver11.15.0：院長・アプリ管理者のQRで、「看護師に見える画面」「事務に見える画面」を見る（見るだけ） =====
    PV＝いま見ている画面（''＝いつもの画面、nurse＝看護師、clerk＝事務）。スマホの中にも覚えない（開くたびに、いつもの画面から）。
    ・本物の当番表と受付の内容を、だれでもない人（id @pv）の画面として出す。だれかの希望・申し込み・アンケートの答えは出ない（空）
@@ -2748,6 +2890,7 @@ window.google = {script:{
       const bossFn = PV === 'nurse' && (fn === 'setDutyByBoss' || fn === 'setClerkDuty' || fn === 'swapDutyByBoss');   /* 当番の入れかえだけは送る（GASが院長・アプリ管理者の合言葉を確かめる） */
       if (PV && !bossFn && fn !== 'getRoster' && fn !== 'getInit'){ setTimeout(() => ok && ok({ok:false, error:'見るだけの画面です。送られません。'}), 60); return; }
       const ok2 = r => {
+        if (!DEMO && pmSync(r)) return;   /* Ver12.118.0：練習が始まった・終わった → 読み直す */
         if (fn === 'getRoster'){ PV_OK = !!(r && r.ok && r.viewer === true); PV_ADM = PV_OK && !!(r.me && r.me.adm); PV_CLERK = PV_OK && !!(r.other && r.other.roster); PV_BOSS = PV_OK && !!(r.leave && r.leave.boss); PV_NW = PV_BOSS ? (r.leave.wait || []).length : 0; if (!PV_OK) PV = ''; if (!PV_BOSS) PVL = false; pvBar(); }
         ok && ok(pvShape(bossFn ? 'getRoster' : fn, r));
       };
@@ -2757,7 +2900,7 @@ window.google = {script:{
         return;
       }
       if (!GAS_URL){ ok && ok({ok:false, nokey:true, error:'院長からもらったQRコードから開いてください。'}); return; }
-      fetch(GAS_URL, {method:'POST', body:JSON.stringify({fn, args})})
+      fetch(GAS_URL, {method:'POST', body:JSON.stringify({fn, args, pm:PM ? 1 : 0})})
         .then(r => r.json()).then(r => ok2(r)).catch(e => ng && ng(e));
     };
   }}); })()
@@ -2768,20 +2911,20 @@ window.google = {script:{
 function rcHash(k){ let h = 5381; k = String(k); for (let i = 0; i < k.length; i++) h = ((h * 33) ^ k.charCodeAt(i)) >>> 0; return String(h); }
 function rcToday(){ const d = new Date(), p = n => ('0'+n).slice(-2); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
 function rcWhen(t){ const d = new Date(t); return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2); }
-function rcDrop(){ try { localStorage.removeItem('toban_rc'); } catch(e){} }
+function rcDrop(){ try { localStorage.removeItem(LSK('toban_rc')); } catch(e){} }
 function rcPut(k, r){
   if (DEMO || PV || !k || !r || !r.me || r.pv) return;
   try {
     const ym = rcToday().slice(0,7), cut = L => (Array.isArray(L) ? L : []).filter(x => x && x.ym >= ym);
     const o = {ok:true, ver:r.ver, me:r.me, nurses:r.nurses || [], roster:cut(r.roster), changes:[], comments:{}};
     if (r.clerk) o.clerk = true; if (r.viewer) o.viewer = true; if (r.other) o.other = {roster:cut(r.other.roster)};
-    localStorage.setItem('toban_rc', JSON.stringify({h:rcHash(k), at:Date.now(), r:o}));
+    localStorage.setItem(LSK('toban_rc'), JSON.stringify({h:rcHash(k), at:Date.now(), r:o}));
   } catch(e){}
 }
 function rcGet(k){
   if (DEMO || PV || !k) return null;
   try {
-    const c = JSON.parse(localStorage.getItem('toban_rc') || 'null'); if (!c) return null;
+    const c = JSON.parse(localStorage.getItem(LSK('toban_rc')) || 'null'); if (!c) return null;
     if (c.h !== rcHash(k) || !(Date.now() - c.at < 45*86400000) || !c.r || !c.r.me || !Array.isArray(c.r.roster)){ rcDrop(); return null; }
     c.r.today = rcToday(); c.r.stale = c.at; return c.r;
   } catch(e){ rcDrop(); return null; }
@@ -3035,11 +3178,11 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) fsAp
 window.addEventListener('storage', e => { if (!e.key || e.key === FS_KEY) fsApply(); });
 fsApply();
 
-demoBar(); regBar();
+demoBar(); regBar(); pmBar();
 /* ===== 当番表・申し込み ===== */
 (function(){
 
-const APP_VER = '12.108.0';
+const APP_VER = '12.118.0';
 const DOW = ['日','月','火','水','木','金','土'];
 const SL = ['E','C','C2'];
 const KEYS = {E:['eId','early'], C:['cId','cs'], C2:['c2Id','cs2']};
@@ -3914,11 +4057,11 @@ function lvOkBody(){
    「結果を見た」しるしは、このスマホの中だけ（toban_seen。番号と状態だけ。名前・合言葉は入れない）。そのタブを開いたら見たことにする。はじめて使うときは、今ある結果は見たことにする */
 let newKeys = [];   /* Ver12.12.0：「通知」を開いたときに、まだ見ていなかったもの（「新」の印） */
 /* Ver12.90.0：交代の依頼の「保留」。番号だけを本人のスマホに残す（toban_hold。名前・合言葉は入れない） */
-function holdLoad(){ try { const a = JSON.parse(localStorage.getItem('toban_hold') || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+function holdLoad(){ try { const a = JSON.parse(localStorage.getItem(LSK('toban_hold')) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
 function holdHas(id){ return holdLoad().indexOf(String(id)) >= 0; }
-function holdAdd(id){ try { const a = holdLoad().filter(x => x !== String(id)); a.push(String(id)); localStorage.setItem('toban_hold', JSON.stringify(a.slice(-100))); } catch(e){} }
-function seenLoad(){ try { const a = JSON.parse(localStorage.getItem('toban_seen') || 'null'); return Array.isArray(a) ? a : null; } catch(e){ return null; } }
-function seenSave(a){ try { localStorage.setItem('toban_seen', JSON.stringify(a.slice(-300))); } catch(e){} }
+function holdAdd(id){ try { const a = holdLoad().filter(x => x !== String(id)); a.push(String(id)); localStorage.setItem(LSK('toban_hold'), JSON.stringify(a.slice(-100))); } catch(e){} }
+function seenLoad(){ try { const a = JSON.parse(localStorage.getItem(LSK('toban_seen')) || 'null'); return Array.isArray(a) ? a : null; } catch(e){ return null; } }
+function seenSave(a){ try { localStorage.setItem(LSK('toban_seen'), JSON.stringify(a.slice(-300))); } catch(e){} }
 function badges(nIn){
   const z = {req:{r:nIn, g:0}, leave:{r:0, g:0}, ok:{r:0, g:0}};
   if (!DM || DM.viewer || DM.pv || DM.stale) return z;
@@ -3941,8 +4084,8 @@ function badges(nIn){
 }
 /* Ver12.11.0：アプリを開いたときの知らせ（院長が決めた）。休みの許可・不許可（院長の登録も）、自分の交代の申し込みの結果、院長・アプリ管理者が自分の当番を変えたとき。Ver12.69.0：新しい月の当番表が登録されたとき。Ver12.70.0：そのあと自分の当番が変わったとき。
    知らせたしるしは、このスマホの中だけ（toban_ntf。番号と状態だけ）。はじめて使うときは、今ある結果は知らせたことにする。タブの数字（toban_seen）とは別 */
-function ntfLoad(){ try { const a = JSON.parse(localStorage.getItem('toban_ntf') || 'null'); return Array.isArray(a) ? a : null; } catch(e){ return null; } }
-function ntfSave(a){ try { localStorage.setItem('toban_ntf', JSON.stringify(a.slice(-300))); } catch(e){} }
+function ntfLoad(){ try { const a = JSON.parse(localStorage.getItem(LSK('toban_ntf')) || 'null'); return Array.isArray(a) ? a : null; } catch(e){ return null; } }
+function ntfSave(a){ try { localStorage.setItem(LSK('toban_ntf'), JSON.stringify(a.slice(-300))); } catch(e){} }
 function ntfCheck(){
   if (!DM || DM.viewer || DM.pv || DM.stale || document.getElementById('ntf')) return;
   const me = DM.me.id, items = [];
@@ -3959,7 +4102,7 @@ function ntfCheck(){
       items.push({k:'r:'+m.ym, t:(+m.ym.slice(5,7))+'月の当番表が登録されました', h:'<div style="font-size:calc(12px*var(--fs,1));color:var(--sub)">「当番表」のタブで見られます</div>'});
     });
     const ids = (DM.changes || []).filter(c => c.state === 'done').map(c => String(c.id));
-    let pv = null; try { pv = JSON.parse(localStorage.getItem('toban_mine') || 'null'); } catch(e){}
+    let pv = null; try { pv = JSON.parse(localStorage.getItem(LSK('toban_mine')) || 'null'); } catch(e){}
     if (pv && pv.m && pv.me === me){   /* ほかの人として開いたときは比べない */
       const known = pv.ids || [], skip = {};
       (DM.changes || []).forEach(c => { if (c.state !== 'done' || known.indexOf(String(c.id)) >= 0) return;
@@ -3972,7 +4115,7 @@ function ntfCheck(){
         items.push({k:'d:'+ym+':'+cur[ym].join(','), t:(+ym.slice(5,7))+'月の自分の当番が変わりました', h:add.map(x => ln(x, 'に入りました')).concat(del.map(x => ln(x, 'から外れました'))).join('')});
       });
     }
-    try { localStorage.setItem('toban_mine', JSON.stringify({me:me, ids:ids.slice(-500), m:cur})); } catch(e){}
+    try { localStorage.setItem(LSK('toban_mine'), JSON.stringify({me:me, ids:ids.slice(-500), m:cur})); } catch(e){}
   }
   (DM.changes || []).forEach(c => {
     if (c.kind === 'cal'){ if ((c.msg === '@dr' || c.msg === '@adm') && (c.from === me || c.to === me) && c.state === 'done') items.push({k:'c:'+c.id+':done', t:c.msg === '@dr' ? '院長が当番を変えました' : 'アプリ管理者が当番を変えました', h:chgLine(c)}); return; }
@@ -4199,7 +4342,7 @@ window.R = {show(t){ tab = t; if (D) render(); }, restart(){ D = null; DM = null
 /* ===== 希望・アンケート ===== */
 (function(){
 
-const APP_VER = '12.108.0';
+const APP_VER = '12.118.0';
 const DOW = ['日','月','火','水','木','金','土'];
 /* 希望は日ごとに2文字：[早出][CS]（'a'＝避けたい、'n'＝入れない、'-'＝なし） */
 const PENS = [['aE','早出を避けたい'],['aC','CSを避けたい'],['nE','早出に入れない'],['nC','CSに入れない']];
