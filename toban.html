@@ -1092,7 +1092,7 @@ html.zoomed #rWrap{touch-action:auto}
 #rWrap .cmrow.csel{border-color:#F08A24}
 
 /* 右上の版数 */
-#rWrap .hello::after,#wWrap .hello::after{content:"Ver 12.118.0";position:absolute;top:6px;right:20px;font-family:"Outfit",sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;color:#538AAE;pointer-events:none}
+#rWrap .hello::after,#wWrap .hello::after{content:"Ver 12.155.0";position:absolute;top:6px;right:20px;font-family:"Outfit",sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;color:#538AAE;pointer-events:none}
 /* Ver12.118.0：練習モードの帯（いちばん上。押せない） */
 #pmBar{position:fixed;top:0;left:0;right:0;z-index:2000;background:#E67E22;color:#fff;font-size:12px;font-weight:700;line-height:16px;text-align:center;padding:3px 6px;pointer-events:none;letter-spacing:.02em}
 html.pm body{padding-top:22px}
@@ -1155,7 +1155,7 @@ html[data-fs] #rWrap .month .arrows{flex:none}
 </style>
 </head>
 <body>
-<!-- 看護師当番 スマホアプリ「当番」 Ver12.118.0（当番表・申し込み・希望・アンケート）。GitHub Pages に toban.html として置きます -->
+<!-- 看護師当番 スマホアプリ「当番」 Ver12.155.0（当番表・申し込み・希望・アンケート）。GitHub Pages に toban.html として置きます -->
 <div id="rWrap"><div id="rApp"><div class="msg">読み込んでいます…</div></div><div class="sheet-bg" id="sheetBg"></div><div class="sheet" id="sheet"></div><div class="confirm" id="confirm"></div></div>
 <div id="wWrap" style="display:none"><div id="wApp"><div class="msg">読み込んでいます…</div></div></div>
 <div id="regBar" style="display:none"><button onclick="regPortal()">スタッフアプリ（入口アプリ）に登録する</button><br>スマホのカメラでQRコードを読んだ人用です。<br>押したあと、スタッフアプリで「QRコードを読んでください」と出るときは、<br>スタッフアプリを開き、その中のカメラでQRカードを読み取ってください<br><a href="#" onclick="regDone();return false">スタッフアプリから開けるようになった人は、ここを押すとこのボタンが消えます</a><br>（このボタンは、QRコードをはじめて読んでから10分たつと出なくなります）</div>
@@ -1192,11 +1192,11 @@ const Utilities={formatDate(d,tz,f){ const p=n=>('0'+n).slice(-2); const ds=d.ge
 const ContentService={MimeType:{JSON:1}, createTextOutput(s){ return {setMimeType(){ return {getContent(){ return s; }}; }}; }};
 
 /**
- * 看護師当番 スマホアプリ用 GAS  Ver12.118.0（当番管理・スマホアプリ「当番」と同じ版数）
+ * 看護師当番 スマホアプリ用 GAS  Ver12.155.0（当番管理・スマホアプリ「当番」と同じ版数）
  * スプレッドシートの「拡張機能 → Apps Script」に貼り付けて使います。
  * ファイルはこのコード（コード.gs）だけです。看護師さんのスマホアプリ「当番」は GitHub Pages（toban.html）に置き、ここを呼びます。
  */
-const VER = '12.118.0';
+const VER = '12.155.0';
 const SH = {nurses:'看護師', wishes:'希望', months:'受付', roster:'当番表', survey:'アンケート', changes:'当番の変更', jchg:'事務の当番の変更', frames:'カレンダーの枠', duty:'カレンダー用当番表', calstaff:'カレンダーの担当者', clerks:'事務', jroster:'事務の当番表', leave:'休み', calreq:'カレンダーからの申請'};
 const HEAD = {
   nurses: ['id','名前','合言葉','有効','早出','CS','入れない曜日（早出）','特別に入れる日','入れない曜日（CS）','リーダー（休みの許可）'],
@@ -1236,6 +1236,8 @@ function once_(f){ if (RC_) return f(); RC_ = {}; try { return f(); } finally { 
    院外（このスプレッドシート）に一時的に増えるもの：練習の当番表・交代・休みの記録（スタッフの名前と練習の当番。区分C。院長了承 2026-11-30） */
 const PRAC_KEYS = {roster:1, changes:1, leave:1, jroster:1, jchg:1, wishes:1, survey:1, duty:1, calreq:1};
 const PRAC_PRE = '練習_';
+const PRAC_END_MSG = '練習モードが終わりました。画面を読み直します。';
+var PR_MAKE_ = false;   /* Ver12.119.0：練習用の当番表を作っている間（まだ PRACTICE を置く前）だけ true */
 var PR_ = false;   /* いまの呼び出しが練習のシートを使うか（doPost で毎回決める） */
 function pracState_(){ try { const o = JSON.parse(PropertiesService.getScriptProperties().getProperty('PRACTICE') || 'null'); return o && o.on ? o : null; } catch(e){ return null; } }
 function sheet_(k){
@@ -1243,6 +1245,8 @@ function sheet_(k){
   const nm = (PR_ && PRAC_KEYS[k] ? PRAC_PRE : '') + SH[k];
   let sh = ss.getSheetByName(nm);
   if (!sh){
+    /* Ver12.119.0：練習を終わった直後に、その前に届いていたスマホの呼び出しが「練習_」のシートを作り直さないように（終わったら消えたままにする） */
+    if (nm !== SH[k] && !PR_MAKE_ && !pracState_()) throw new Error(PRAC_END_MSG);
     sh = ss.insertSheet(nm);
     sh.getRange(1,1,1,HEAD[k].length).setValues([HEAD[k]]);
   }
@@ -1512,7 +1516,8 @@ function setClerkDuty(k, ds, slot, id){
 /* 入れない曜日（'1,3' → [1,3]。0＝日〜6＝土） */
 const ngList_ = t => String(t || '').split(',').filter(x => /^[0-6]$/.test(x)).map(Number);
 /* 入れない曜日でも院長が「特別に入れる日」にした日（'2026-12-05,2026-12-19'） */
-const okList_ = t => String(t || '').split(',').filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x));
+const okList_ = t => String(t || '').split(',').filter(x => /^\d{4}-\d{2}-\d{2}(:[ECN])?$/.test(x));   /* Ver12.141.0：特別に入れる日は「日付」＝早出もCSも、「日付:E」＝早出だけ、「日付:C」＝CSだけ。Ver12.142.0：「日付:N」＝出勤だけ（当番には入らない） */
+const okHit_ = (ok, ds, t) => Array.isArray(ok) && (ok.indexOf(ds) >= 0 || ok.indexOf(ds+':'+(typeOf_(t) === 'E' ? 'E' : 'C')) >= 0);
 const BAD_KEY = 'このQRコードは使えません。院長から新しいQRカードをもらってください。';
 
 /* ---------- 看護師さんのスマホ画面 ---------- */
@@ -1649,7 +1654,7 @@ function saveWishes(k, ym, map){
 /* Ver12.118.0：練習モードかどうかだけを返す（スマホが、画面を開いている間ときどき聞く。合言葉が合う人だけ） */
 function pracPing(k){ return (nurseByKey_(k) || clerkByKey_(k) || viewerByKey_(k)) ? {ok:true} : {ok:false, nokey:true, error:BAD_KEY}; }
 const NURSE_FN = {pracPing:pracPing, getInit:getInit, getRoster:getRoster, saveWishes:saveWishes, saveSurvey:saveSurvey, askChange:askChange, answerChange:answerChange, cancelChange:cancelChange, setClerkDuty:setClerkDuty, setDutyByBoss:setDutyByBoss, swapDutyByBoss:swapDutyByBoss,
-  leaveAsk:leaveAsk, leaveCancel:leaveCancel, leaveDecide:leaveDecide, leaveSetByBoss:leaveSetByBoss, leaveDelByBoss:leaveDelByBoss, calReqAnswer:calReqAnswer, leaveSelfOk:leaveSelfOk};   /* Ver12.57.0：カレンダーからの申請への返事 */
+  leaveAsk:leaveAsk, leaveCancel:leaveCancel, leaveDecide:leaveDecide, leaveSetByBoss:leaveSetByBoss, leaveDelByBoss:leaveDelByBoss, calReqAnswer:calReqAnswer};   /* Ver12.57.0：カレンダーからの申請への返事。Ver12.155.0：leaveSelfOk（カレンダーで入れた休みの確かめ）はなくした */
 const PRAC_READ = {getRoster:1, getInit:1, pracPing:1};   /* 読むだけの呼び出し（練習が始まった・終わったのを、スマホが知るために、いつも通す） */
 function doPost(e){
   let res;
@@ -1669,7 +1674,7 @@ function doPost(e){
       if (res && typeof res === 'object' && !Array.isArray(res) && !res.nokey) res.practice = ps ? {from:ps.from, to:ps.to} : false;
     } else res = admin_(b);   /* 当番管理（院長のPC）から。いつも本物（練習の始め・終わりだけは下の pracStart_・pracEnd_） */
   }
-  catch (err) { res = {ok:false, error:String(err && err.message || err)}; }
+  catch (err) { res = {ok:false, error:String(err && err.message || err)}; if (res.error === PRAC_END_MSG){ res.pmChanged = true; res.practice = false; } }
   PR_ = false;
   return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -1781,8 +1786,8 @@ function practice_(b){
   const P = PropertiesService.getScriptProperties();
   if (b.op === 'start'){
     pracClear_();
-    PR_ = true;
-    let st; try { st = pracMake_(Number(b.days) || 14); } finally { PR_ = false; }
+    PR_ = true; PR_MAKE_ = true;
+    let st; try { st = pracMake_(Number(b.days) || 14); } finally { PR_ = false; PR_MAKE_ = false; }
     if (!st.nurseDays && !st.clerkDays) return {ok:false, error:'練習用の当番表を作れませんでした（当番に入れる人がいないか、診療日がありません）。'};
     const o = {on:1, from:st.from, to:st.to, at:isoNow_()};
     P.setProperty('PRACTICE', JSON.stringify(o));
@@ -1864,7 +1869,7 @@ function endoscSync_(b){
   if (b.clerkOnly === true){
     const base = {ok:true, ver:1, kind:'当番連携', clerkOnly:true};
     const has = Array.isArray(b.clerkEdits) && b.clerkEdits.length > 0;
-    const cq = (Array.isArray(b.calReqs) && b.calReqs.length) || (Array.isArray(b.calLeave) && b.calLeave.length);   /* Ver12.57.0 */
+    const cq = Array.isArray(b.calReqs) && b.calReqs.length > 0;   /* Ver12.57.0。Ver12.155.0：calLeave は見ない */
     if (!has && !cq && !b.clerkFrom && String(b.clerkVer || '') === jv){ base.clerkVer = jv; base.same = true; if (b.calAsk === true) calReqIn_({}, base); return base; }   /* Ver12.58.0：ようすだけ聞くとき（calAsk）は、変わりがなくても calReqState を返す（重い読み直しはしない） */
     const lk = LockService.getScriptLock(); lk.waitLock(20000);
     try { clerkEdits_(b); const o = clerkOut_(base, /^\d{4}-\d{2}$/.test(b.from) ? b.from : '', b.clerkFrom); calReqIn_(b, o); return o; }
@@ -2084,7 +2089,7 @@ function chgProblem0_(c, R, N){
   const dl = ds => ds.slice(5).replace('-','/');
   const DOWJ = ['日','月','火','水','木','金','土'];
   const dowOf = ds => { const a = String(ds).split('-').map(Number); return new Date(a[0], a[1]-1, a[2]).getDay(); };
-  const ngOn = (n, ds, t) => { const L = typeOf_(t) === 'E' ? n.ngE : n.ngC; return L && L.indexOf(dowOf(ds)) >= 0 && !(n.ok && n.ok.indexOf(ds) >= 0) ? n.name+'さんは'+DOWJ[dowOf(ds)]+'曜日の'+SLOT_NAME[t]+'に入れない設定です。' : ''; };
+  const ngOn = (n, ds, t) => { const L = typeOf_(t) === 'E' ? n.ngE : n.ngC; return L && L.indexOf(dowOf(ds)) >= 0 && !okHit_(n.ok, ds, t) ? n.name+'さんは'+DOWJ[dowOf(ds)]+'曜日の'+SLOT_NAME[t]+'に入れない設定です。' : ''; };
   if (c.kind === 'take'){
     if (holder_(R, c.ds, c.slot) !== c.to) return SLOT_NAME[c.slot]+'（'+dl(c.ds)+'）の当番が、もう'+to.name+'さんではありません。';
     if (!can(from, c.slot)) return from.name+'さんは'+SLOT_NAME[c.slot]+'に入らない設定です。';
@@ -2175,21 +2180,22 @@ function askChange(k, a){
 /* 相手が返事をする（yes＝OK、no＝お断り） */
 /* ---------- Ver12.57.0：内視鏡カレンダーからの申請（院長が決めた 2026-11-26） ----------
    ・看護師の当番の変更（使い始める月 START_YM から）：外れる人と入る人の両方がスマホでOKすると決まる。どちらかが断るとやめ
-   ・休み（有給）：本人がスマホでOKすると申請になり、そのあとはリーダーか院長の許可（スマホからの申請と同じ）
    ・事務の当番と、使い始める月より前の看護師の当番は、今までどおり（カレンダーで入れたらすぐ決まる）
+   ・Ver12.155.0：カレンダーからの休みの申請（calLeave）はなくした（カレンダー Ver10.15.0 でやめていた。カレンダー Ver10.25.0 と同じ回に消した）。
+     calLeave が届いても読まない。シートに残っている種類 leave の行は、返事に出さず、次に書くときに消す
    カレンダーから届くもの（endoscSync。合言葉が合うときだけ）：
-     calReqs:[{id, ds, slot:'E'|'C'|'C2', fromName, toName}]   calLeave:[{id, who:'nurse'|'clerk', name, ds, part:'all'|'am'|'pm'}]   calAsk:true（ようすだけ聞く）
-   返事：calReqState:{(カレンダーの番号):{s, why, okF, okT}}  s＝wait（OK待ち）・self（本人の確かめ待ち）・lvwait（許可待ち）・done・ok・no・ng・cancel・bad */
+     calReqs:[{id, ds, slot:'E'|'C'|'C2', fromName, toName}]   calAsk:true（ようすだけ聞く）
+   返事：calReqState:{(カレンダーの番号):{s, why, okF, okT}}  s＝wait（OK待ち）・done・no・bad */
 function calReqId_(){ return 'q'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36); }
 function cqObj_(r){ return {id:r[0], cid:r[1], type:r[2], ds:r[3], slot:r[4], from:r[5], fromName:r[6], to:r[7], toName:r[8], okF:r[9] === '1', okT:r[10] === '1', state:r[11], at:r[12], ansAt:r[13], why:r[14] || '', ref:r[15] || ''}; }
 const cqRow_ = o => [o.id, o.cid, o.type, o.ds, o.slot, o.from || '', o.fromName || '', o.to || '', o.toName || '', o.okF ? '1' : '', o.okT ? '1' : '', o.state, o.at, o.ansAt || '', o.why || '', o.ref || ''];
 function cqSave_(list){
   const lim = dsAdd_(today_(), -62);
-  write_('calreq', list.filter(o => o.ds >= lim || o.state === 'wait').slice(-400).map(cqRow_));
+  write_('calreq', list.filter(o => o.type === 'duty' && (o.ds >= lim || o.state === 'wait')).slice(-400).map(cqRow_));   /* Ver12.155.0：種類 leave の行は残さない */
   jBump_();   /* カレンダーの軽い読み直しにも、ようすが変わったことが伝わるように */
 }
 function calReqIn_(b, res){
-  const reqs = (Array.isArray(b.calReqs) ? b.calReqs : []).slice(0, 30), lvs = (Array.isArray(b.calLeave) ? b.calLeave : []).slice(0, 30);
+  const reqs = (Array.isArray(b.calReqs) ? b.calReqs : []).slice(0, 30);
   const okId = x => typeof x === 'string' && /^[A-Za-z0-9_-]{4,40}$/.test(x);
   let list = read_('calreq').map(cqObj_), changed = false;
   const has = cid => list.some(o => o.cid === cid);
@@ -2215,39 +2221,10 @@ function calReqIn_(b, res){
     o.okF = !o.from; o.okT = !o.to;   /* あいている枠に入れるとき・なしにするときは、片方だけのOK */
     list.forEach(x => { if (x !== o && x.type === 'duty' && x.state === 'wait' && x.ds === ds && x.slot === sl){ x.state = 'bad'; x.why = 'カレンダーで新しい申請がありました。'; x.ansAt = now_(); } });
   });
-  if (lvs.length){
-    const F = framesMap_(), cfg = leaveCfg_(), L = read_('leave').map(leaveObj_); let lch = false;
-    const NC = {}; read_('clerks').forEach(r => { if (r[3] === '1') NC[r[1]] = {id:r[0], name:r[1]}; });
-    lvs.forEach(q => {
-      if (!q || !okId(q.id) || has(q.id)) return;
-      const grp = q.who === 'clerk' ? 'j' : 'n', ds = String(q.ds || ''), part = String(q.part || ''), name = String(q.name || '').slice(0, 30);
-      const o = {id:calReqId_(), cid:q.id, type:'leave', ds:ds, slot:part, to:grp, fromName:name, state:'bad', at:now_()};
-      list.push(o); changed = true;
-      const p = grp === 'n' ? byName[name] : NC[name];
-      if (!dsOk_(ds) || !LV_PART[part]){ o.why = '日にちと時間（全日・午前・午後）を選んでください。'; return; }
-      if (!p || p.test){ o.why = name+'さんは名簿にいません。'; return; }
-      o.from = p.id;
-      if (ds <= td){ o.why = '前の診療日と当日の休みは申請できません。院長に伝えてください。'; return; }
-      if (ds > dsAdd_(td, 200)){ o.why = '半年より先の休みは、まだ申請できません。'; return; }
-      if (clerkOff_(ds, F)){ o.why = md_(ds)+'は休診日です。'; return; }
-      if (new Date() > leaveDeadline_(ds, F, cfg)){ o.why = md_(ds)+'の申請の締め切りは過ぎました。院長に伝えてください。'; return; }
-      if (L.some(x => x.grp === grp && x.pid === p.id && x.ds === ds && (x.state === 'wait' || x.state === 'ok' || x.state === 'self'))){ o.why = md_(ds)+'は、もう申請しています。'; return; }
-      const hit = leaveDutyHit_(grp, p.id, ds, part);
-      if (hit.length){ o.why = md_(ds)+'は'+hit.join('・')+'の当番が入っています。先に交代してください。'; return; }
-      const lid = leaveId_(); L.push({id:lid, grp:grp, pid:p.id, name:p.name, ds:ds, part:part, type:'paid', state:'self', at:now_(), by:'', decAt:'', src:'cal'});
-      o.ref = lid; o.state = 'self'; lch = true;
-    });
-    if (lch) leaveSave_(L);
-  }
   if (changed) cqSave_(list);
-  /* ようすを返す（カレンダーの番号ごと。休みは「休み」のシートの今の状態から） */
-  const LV = {}; if (list.some(o => o.type === 'leave' && o.ref)) read_('leave').map(leaveObj_).forEach(x => { LV[x.id] = x; });
+  /* ようすを返す（カレンダーの番号ごと。看護師の当番の変更だけ） */
   const out = {};
-  list.forEach(o => {
-    let s = o.state;
-    if (o.type === 'leave' && o.ref && LV[o.ref]){ const x = LV[o.ref]; s = x.state === 'self' ? 'self' : x.state === 'wait' ? 'lvwait' : x.state === 'ok' ? 'ok' : x.state === 'ng' ? 'ng' : 'cancel'; }
-    out[o.cid] = {s:s, why:o.why || '', okF:o.okF, okT:o.okT};
-  });
+  list.forEach(o => { if (o.type === 'duty') out[o.cid] = {s:o.state, why:o.why || '', okF:o.okF, okT:o.okT}; });
   res.calReqState = out;
 }
 /* 入る人がその当番に入れるか（スマホの交代と同じ決まり。あいている枠に入れるときも） */
@@ -2294,23 +2271,6 @@ function calReqAnswer(k, id, yes){
       write_('changes', C.map(chgRow_));
     }
     cqSave_(list);
-  } finally { lock.releaseLock(); }
-  return getRoster_(k);
-}
-/* スマホ：カレンダーで入れた休みを、本人が確かめる（OK＝申請になる。やめる＝取り消し） */
-function leaveSelfOk(k, id, yes){
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
-  try {
-    const n = nurseByKey_(k), c = n ? null : clerkByKey_(k), p = n || c;
-    if (!p) return {ok:false, error:BAD_KEY};
-    const grp = n ? 'n' : 'j', list = read_('leave').map(leaveObj_), o = list.find(x => x.id === String(id || ''));
-    if (!o || o.grp !== grp || o.pid !== p.id || o.state !== 'self') return {ok:false, error:'その申請が見つかりません。'};
-    if (!yes){ o.state = 'cancel'; o.decAt = now_(); leaveSave_(list); return getRoster_(k); }
-    const F = framesMap_();
-    if (o.ds <= today_() || new Date() > leaveDeadline_(o.ds, F, leaveCfg_())){ o.state = 'cancel'; o.decAt = now_(); leaveSave_(list); return {ok:false, error:md_(o.ds)+'の申請の締め切りは過ぎました。院長に伝えてください。'}; }
-    const hit = leaveDutyHit_(grp, p.id, o.ds, o.part);
-    if (hit.length) return {ok:false, error:md_(o.ds)+'は'+hit.join('・')+'の当番が入っています。先に交代してから、もう一度OKを押してください。'};
-    o.state = 'wait'; o.src = 'self'; o.at = now_(); leaveSave_(list);
   } finally { lock.releaseLock(); }
   return getRoster_(k);
 }
@@ -2476,7 +2436,7 @@ function cancelChange(k, id){
    ・院長（院長のQR・当番管理）は、締め切りに関係なく、有給・欠勤・病欠を入れられる（入れたらすぐ受理）。消すこともできる
    ・理由（有給・欠勤・病欠）を見られるのは院長だけ。本人・リーダー・ほかのスタッフ・カレンダーには、全日・午前・午後だけを出す
    ・テスト用の人の休みは、院長とテスト用のリーダーにだけ出す（カレンダー・ほかのスタッフには出さない） */
-const LV_PART = {all:'全日', am:'午前', pm:'午後'};   /* カレンダーからの申請（calLeave）は、この3つだけ */
+const LV_PART = {all:'全日', am:'午前', pm:'午後'};
 /* Ver12.75.0：時間休（院長が決めた）。part は 'h'＋不可の印：'h'（どちらも入れる）・'hE'（早出〈EGD〉不可）・'hC'（看護師はCS不可、事務は会計不可）・'hEC'（両方不可）。
    コメント（cm。40字まで）をつけられる。コメントは同じ職種の全員・院長・アプリ管理者・当番管理・内視鏡カレンダーに出す（院長了承 2026-11-27） */
 const LV_PARTS = ['all','am','pm','h','hE','hC','hEC'];
@@ -2510,7 +2470,8 @@ function leaveDeadline_(ds, F, cfg){
   for (let i = 0; i < 40 && n < 2; i++){ d = dsAdd_(d, -1); if (!clerkOff_(d, F)) n++; }
   return new Date(d+'T'+(halfDs_(d, cfg) ? cfg.halfEnd : cfg.end)+':00+09:00');
 }
-function leaveObj_(r){ return {id:r[0], grp:r[1], pid:r[2], name:r[3], ds:r[4], part:r[5], type:r[6], state:r[7], at:r[8], by:r[9], decAt:r[10], src:r[11], cx:r[12] || '', cm:r[13] || '', nk:r[14] || ''}; }
+/* Ver12.155.0：状態 self（カレンダーで入れて本人の確かめ待ち）は、もう作らない。前の版で残っていた分は「取り消し」として読む */
+function leaveObj_(r){ return {id:r[0], grp:r[1], pid:r[2], name:r[3], ds:r[4], part:r[5], type:r[6], state:r[7] === 'self' ? 'cancel' : r[7], at:r[8], by:r[9], decAt:r[10], src:r[11], cx:r[12] || '', cm:r[13] || '', nk:r[14] || ''}; }
 const leaveRow_ = o => [o.id, o.grp, o.pid, o.name, o.ds, o.part, o.type, o.state, o.at, o.by || '', o.decAt || '', o.src || '', o.cx || '', o.cm || '', o.nk || ''];   /* Ver12.77.0：15列目＝不可の印 */   /* Ver12.75.0：14列目＝時間休のコメント */
 /* Ver12.1.0：許可を待っているもの（新しい申請、または受理ずみの休みの「取り消しの申請」） */
 const lvPending_ = o => o.state === 'wait' || (o.state === 'ok' && !!o.cx);
@@ -2595,6 +2556,8 @@ function leaveFor_(me){
     res.leader = true;
     res.wait = mine.filter(o => lvPending_(o) && o.ds >= td).map(o => ({id:o.id, name:o.name, ds:o.ds, part:o.part, nk:o.nk || '', cm:o.cm || '', at:o.at, cx:o.cx}));   /* Ver12.1.0：自分の申請も自分で許可してよい（院長が決めた） */
     res.swap = leaveSwaps_(mine); res.hist = leaveHist_(mine, false);
+    /* Ver12.135.0：院長が登録した休み（これから先・自分の分は除く）。リーダーのスマホで「院長が○○さんの休みを登録しました」と知らせる。理由は出さない */
+    res.bset = mine.filter(o => o.state === 'ok' && o.src !== 'self' && o.ds >= td && o.pid !== me.id).map(o => ({id:o.id, name:o.name, ds:o.ds, part:o.part, nk:o.nk || '', cm:cmFor(o)}));
   }
   return res;
 }
@@ -2761,7 +2724,7 @@ function leaveHourForCal_(from){
     const wy=ymOf(now.getFullYear(), now.getMonth()+2), dl=ymOf(now.getFullYear(), now.getMonth()+1), L2=new Date(+wy.slice(0,4), +wy.slice(5,7), 0).getDate();
     admin_({admin:'demo', action:'publish', ym:wy, deadline:dl+'-20T23:59:59+09:00', cfg:{limits:{no:3}, days:Array.from({length:L2},(_,i)=>{ const d=wy+'-'+('0'+(i+1)).slice(-2), w=new Date(+wy.slice(0,4), +wy.slice(5,7)-1, i+1).getDay(); return {d, off:w===0, e:w!==0, c:w!==0, b:w===6||w===1||w===3}; })}});
     const cym = ymOf(now.getFullYear(), now.getMonth()), cdays = {};
-    const pick = (o, d) => { const ds = cym+'-'+('0'+d).slice(-2); cdays[ds] = {early:'',early2:'',cs:'',cs2:'',manual:{early:false,cs:false},comments:o}; };
+    const pick = (o, d) => { const ds = cym+'-'+('0'+d).slice(-2); cdays[ds] = {early:'',cs:'',cs2:'',manual:{early:false,cs:false},comments:o}; };
     pick({normal:[{text:'研修あり'},{text:'午前混雑'}], important:[{text:'スコープ修理中',color:'red'}]}, Math.min(now.getDate()+1, 27));
     pick({normal:[], important:[{text:'院長不在',color:'blue'}]}, Math.min(now.getDate()+3, 28));
     pick({normal:[{text:'業者点検 午後'}], important:[]}, Math.min(now.getDate()+5, 26));
@@ -2842,6 +2805,24 @@ function pmPing(){
 }
 setInterval(pmPing, 120000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - pmLast > 20000) pmPing(); });
+/* ===== Ver12.141.0：アプリを自動で新しい版にする（院長が決めた）。
+   開いたとき・アプリにもどったとき（1時間に1回まで）と、開いたままなら3時間ごとに、同じ置き場所（GitHub Pages）の toban.html の版数をたしかめる。
+   版数がちがえば、入力中・窓を開いている間は待ってから読み直す。GASには何も送らない。合言葉などは送らない */
+const UPD_VER = '12.155.0'; let updLast = 0;
+function updBusy(){ const a = document.activeElement; return !!(document.querySelector('#sheet.show, #confirm.show, #ntf, #dayPop.show') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))); }
+function updCheck(force){
+  if (DEMO || location.protocol !== 'https:' || document.hidden) return;
+  if (!force && Date.now() - updLast < 3600000) return;
+  updLast = Date.now();
+  fetch(location.pathname + '?upd=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.text() : '').then(t => {
+    const m = /const UPD_VER = '([\d.]+)'/.exec(t || ''); if (!m || m[1] === UPD_VER) return;
+    const go = () => { if (document.hidden || updBusy()){ setTimeout(go, 30000); return; } location.reload(); };
+    go();
+  }).catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) updCheck(false); });
+setInterval(() => updCheck(true), 3 * 3600000);
+setTimeout(() => updCheck(true), 8000);
 /* ===== Ver11.15.0：院長・アプリ管理者のQRで、「看護師に見える画面」「事務に見える画面」を見る（見るだけ） =====
    PV＝いま見ている画面（''＝いつもの画面、nurse＝看護師、clerk＝事務）。スマホの中にも覚えない（開くたびに、いつもの画面から）。
    ・本物の当番表と受付の内容を、だれでもない人（id @pv）の画面として出す。だれかの希望・申し込み・アンケートの答えは出ない（空）
@@ -3182,7 +3163,7 @@ demoBar(); regBar(); pmBar();
 /* ===== 当番表・申し込み ===== */
 (function(){
 
-const APP_VER = '12.118.0';
+const APP_VER = '12.155.0';
 const DOW = ['日','月','火','水','木','金','土'];
 const SL = ['E','C','C2'];
 const KEYS = {E:['eId','early'], C:['cId','cs'], C2:['c2Id','cs2']};
@@ -3343,7 +3324,7 @@ const holderName = (ds, t) => { const d = dayOf(ds); return d ? (d[KEYS[t][1]] |
 const nurse = id => D.nurses.find(n => n.id === id);
 const can = (n, t) => n && (TY(t) === 'E' ? n.canE : n.canC);
 /* 設定で「入れない曜日」になっていないか */
-const dowOK = (n, ds, t) => { const L = n && (TY(t) === 'E' ? (n.ngE || n.ng) : (n.ngC || n.ng)); return !(Array.isArray(L) && L.indexOf(pd(ds).getDay()) >= 0 && !(Array.isArray(n.ok) && n.ok.indexOf(ds) >= 0)); };
+const dowOK = (n, ds, t) => { const L = n && (TY(t) === 'E' ? (n.ngE || n.ng) : (n.ngC || n.ng)); return !(Array.isArray(L) && L.indexOf(pd(ds).getDay()) >= 0 && !(Array.isArray(n.ok) && (n.ok.indexOf(ds) >= 0 || n.ok.indexOf(ds+':'+TY(t)) >= 0))); };   /* Ver12.141.0：「日付:E」「日付:C」＝その当番だけ特別に入れる */
 const canTakeOpen = c => c.kind === 'give' && !c.to && c.from !== D.me.id && c.ds >= D.today && can(D.me, c.slot) && dowOK(D.me, c.ds, c.slot) && !(otherCS(c.slot) && holder(c.ds, otherCS(c.slot)) === D.me.id);
 const waitIn = () => D.changes.filter(c => c.state === 'wait' && (c.to === D.me.id || canTakeOpen(c)));
 const waitOut = () => D.changes.filter(c => c.state === 'wait' && c.from === D.me.id);
@@ -3643,7 +3624,7 @@ function reqBody(){
   if (outs.length) h += '<div class="h2">送った交代の申し込み</div>' + outs.map(c => reqCard(c,'out')).join('');
   const res = DM.clerk ? [] : resList();
   if (!DM.clerk){   /* Ver12.16.0：自分の休み（許可待ち・これからの休み。取り消し・取り消しの申請もここで） */
-    const td = DM.today, mine = ((DM.leave && DM.leave.mine) || []).filter(o => o.state !== 'self' && (o.ds >= td || o.state === 'wait')).sort((a,b) => a.ds < b.ds ? -1 : 1);
+    const td = DM.today, mine = ((DM.leave && DM.leave.mine) || []).filter(o => o.ds >= td || o.state === 'wait').sort((a,b) => a.ds < b.ds ? -1 : 1);
     h += '<div class="h2">申請中・これからの休み</div>' + (mine.length ? mine.map(o => lvCard(o, 'mine')).join('') : '<div class="none">ありません</div>');
   }
   if (!DM.clerk) h += '<div class="h2">申請の結果（新しい順に5つ）</div>' + (res.length ? res.map(x => '<div class="box req"><div class="who" style="color:'+(x.ok ? '#287FB8' : '#B3261E')+';font-weight:700">'+x.t+(newKeys.indexOf(x.k) >= 0 ? '<span class="badge" style="margin-left:6px">新</span>' : '')+'</div><div class="what" style="display:block">'+x.h+'</div></div>').join('') : '<div class="none">ありません</div>');
@@ -3898,13 +3879,12 @@ function lvDeadline(ds){
   const half = [3,6].indexOf(pd(d).getDay()) >= 0 || (L.half || []).indexOf(d) >= 0, tm = half ? cfg.halfEnd : cfg.end;
   return {ds:d, tm:tm, t:new Date(d+'T'+tm+':00+09:00')};
 }
-/* ---------- Ver12.57.0：内視鏡カレンダーからの申請（当番の変更＝外れる人と入る人の両方のOK。休み＝本人のOK→リーダーか院長の許可） ---------- */
+/* ---------- Ver12.57.0：内視鏡カレンダーからの申請（当番の変更＝外れる人と入る人の両方のOK）。Ver12.155.0：カレンダーからの休みの申請はなくした ---------- */
 const cqNeed = () => !DM || DM.viewer || DM.clerk ? [] : (DM.creq || []).filter(o => o.state === 'wait' && ((o.from === DM.me.id && !o.okF) || (o.to === DM.me.id && !o.okT)));
-const lvSelf = () => !DM || DM.viewer ? [] : ((DM.leave && DM.leave.mine) || []).filter(o => o.state === 'self');
 function calPendHtml(){
   if (!DM || DM.viewer || DM.pv) return '';
-  const me = DM.me.id, cq = (DM.creq || []).filter(o => o.state === 'wait'), sf = lvSelf();
-  if (!cq.length && !sf.length) return '';
+  const me = DM.me.id, cq = (DM.creq || []).filter(o => o.state === 'wait');
+  if (!cq.length) return '';
   let h = '<div class="h2">カレンダーからの申請</div>';
   cq.forEach(o => {
     const need = (o.from === me && !o.okF) || (o.to === me && !o.okT);
@@ -3916,12 +3896,6 @@ function calPendHtml(){
               + '<div class="btns"><button class="b-no" data-cq="'+o.id+'" data-yes="0">断る</button><button class="b-ok" data-cq="'+o.id+'" data-yes="1">OK</button></div>'
               : '<div class="hint" style="text-align:left">あなたはOKしました。'+esc(wait)+'のOK待ちです。</div>')
       + '</div>';
-  });
-  sf.forEach(o => {
-    h += '<div class="box req cq"><div class="who"><b>休み（有給）の申請</b><span class="tp">カレンダーから</span></div>'
-      + '<div class="what"><span class="pill">'+mdT(o.ds)+'</span><span class="pill">'+lvPX(o)+'</span></div>'+lvCmH(o)
-      + '<div class="hint" style="text-align:left">カレンダーで、あなたの休みが入れられました。申請しますか？（申請すると、リーダーか院長の許可待ちになります）</div>'
-      + '<div class="btns"><button class="b-no" data-lvself="'+o.id+'" data-yes="0">やめる</button><button class="b-ok" data-lvself="'+o.id+'" data-yes="1">申請する</button></div></div>';
   });
   return h;
 }
@@ -4041,7 +4015,7 @@ function lvBody(){
     + '<p class="hint" style="margin-bottom:6px;text-align:left">締め切り：2日前の営業終了時間まで（休診日除く）<br>当番が入っている日は休み申請できません</p>';   /* Ver12.25.1：短くした（院長が決めた） */
   if (DM.clerk) h += calPendHtml();   /* Ver12.57.0：事務は「休み申請」のいちばん上に、カレンダーで入れた休みの確かめ */
   h += lvView === 'today' ? lvTodayHtml() : lvView === 'week' ? lvWeekHtml() : lvCalHtml();
-  const mine = (L.mine || []).filter(o => o.state !== 'self' && (o.ds >= td || o.state === 'wait')).sort((a,b) => a.ds < b.ds ? -1 : 1);
+  const mine = (L.mine || []).filter(o => o.ds >= td || o.state === 'wait').sort((a,b) => a.ds < b.ds ? -1 : 1);
   if (!DM.clerk) return h + '<p class="hint">自分の休みの申請のようす（許可待ち・結果・取り消し）は、「通知」に出ます。</p></div>';   /* Ver12.16.0：看護師は「通知」の申請の結果へ移した（院長が決めた） */
   h += '<div class="h2">自分の休み</div>' + (mine.length ? mine.map(o => lvCard(o, 'mine')).join('') : '<div class="none">ありません</div>');
   h += '<p class="hint">リーダーか院長が1人「許可」すると受理されて、当番表と内視鏡カレンダーに出ます。受理されたあとにやめるときは「取り消しを申請する」（締め切りは申請と同じ）。</p></div>';
@@ -4078,8 +4052,8 @@ function badges(nIn){
   const D0 = D; if (side) D = DM; const ik = waitIn().map(c => 'i:'+c.id); D = D0;
   if (vis && tab === 'req' && !side){ newKeys = fresh(rq.concat(nur ? lv : [])); mark(rq.concat(ik)); if (nur) mark(lv); }
   if (vis && tab === 'leave' && !nur) mark(lv);
-  z.req = {r:fresh(ik).length + fresh(rq).length + (nur ? fresh(lv).length + cqNeed().length + lvSelf().length : 0), g:0};   /* Ver12.57.0：カレンダーからの申請は、返事をするまで数える */
-  if (L){ z.leave = {r:nur ? 0 : fresh(lv).length + lvSelf().length, g:(L.mine || []).filter(o => o.state === 'wait' || (o.state === 'ok' && o.cx)).length}; if (L.leader) z.ok = {r:(L.wait || []).length, g:0}; }
+  z.req = {r:fresh(ik).length + fresh(rq).length + (nur ? fresh(lv).length + cqNeed().length : 0), g:0};   /* Ver12.57.0：カレンダーからの申請は、返事をするまで数える */
+  if (L){ z.leave = {r:nur ? 0 : fresh(lv).length, g:(L.mine || []).filter(o => o.state === 'wait' || (o.state === 'ok' && o.cx)).length}; if (L.leader) z.ok = {r:(L.wait || []).length, g:0}; }
   return z;
 }
 /* Ver12.11.0：アプリを開いたときの知らせ（院長が決めた）。休みの許可・不許可（院長の登録も）、自分の交代の申し込みの結果、院長・アプリ管理者が自分の当番を変えたとき。Ver12.69.0：新しい月の当番表が登録されたとき。Ver12.70.0：そのあと自分の当番が変わったとき。
@@ -4128,8 +4102,13 @@ function ntfCheck(){
     if (o.state !== 'ok' && o.state !== 'ng') return;
     items.push({k:'v:'+o.id+':'+o.state, t:o.state === 'ng' ? '休みが許可されませんでした' : o.src === 'self' ? '休みが許可されました' : '院長が休みを登録しました', h:mdT(o.ds)+'　'+lvPX(o)});
   });
+  /* Ver12.135.0：リーダーには、院長が同じ職種の人の休みを登録したことも知らせる（本人には上の「院長が休みを登録しました」） */
+  const bs = (DM.leave && DM.leave.leader && DM.leave.bset) || [], bk = [];
+  bs.forEach(o => { const k = 'b:'+o.id; bk.push(k); items.push({k:k, t:'院長が'+o.name+'さんの休みを登録しました', h:mdT(o.ds)+'　'+lvPX(o)}); });
   let done = ntfLoad();
-  if (!done){ ntfSave(items.map(x => x.k)); return; }
+  if (!done){ ntfSave(items.map(x => x.k)); try { localStorage.setItem(LSK('toban_ntfB'), '1'); } catch(e){} return; }
+  { let fb = null; try { fb = localStorage.getItem(LSK('toban_ntfB')); } catch(e){}
+    if (!fb){ try { localStorage.setItem(LSK('toban_ntfB'), '1'); } catch(e){} const add = bk.filter(k => done.indexOf(k) < 0); if (add.length){ done = done.concat(add); ntfSave(done); } } }   /* はじめてこの版で開いたときは、今ある分は知らせたことにする */
   const fresh = items.filter(x => done.indexOf(x.k) < 0);
   if (!fresh.length) return;
   ntfSave(done.concat(fresh.map(x => x.k)));
@@ -4278,7 +4257,6 @@ function lvRun(fn, args, ok){
 }
 function lvBind(){
   document.querySelectorAll('[data-cq]').forEach(b => b.onclick = () => lvRun('calReqAnswer', [b.dataset.cq, b.dataset.yes === '1'], b.dataset.yes === '1' ? 'OKしました。' : '断りました。'));   /* Ver12.57.0 */
-  document.querySelectorAll('[data-lvself]').forEach(b => b.onclick = () => lvRun('leaveSelfOk', [b.dataset.lvself, b.dataset.yes === '1'], b.dataset.yes === '1' ? '申請しました。リーダーか院長の許可を待ってください。' : 'やめました。'));
   const $ = id => document.getElementById(id);
   document.querySelectorAll('[data-lvday]').forEach(b => b.onclick = () => lvAskSheet(b.dataset.lvday));   /* Ver12.13.0 */
   document.querySelectorAll('[data-lvcal]').forEach(b => b.onclick = () => { const p = lvCalYm.split('-').map(Number), d = new Date(p[0], p[1]-1+(+b.dataset.lvcal), 1); lvCalYm = d.getFullYear()+'-'+pad(d.getMonth()+1); render(); });
@@ -4342,7 +4320,7 @@ window.R = {show(t){ tab = t; if (D) render(); }, restart(){ D = null; DM = null
 /* ===== 希望・アンケート ===== */
 (function(){
 
-const APP_VER = '12.118.0';
+const APP_VER = '12.155.0';
 const DOW = ['日','月','火','水','木','金','土'];
 /* 希望は日ごとに2文字：[早出][CS]（'a'＝避けたい、'n'＝入れない、'-'＝なし） */
 const PENS = [['aE','早出を避けたい'],['aC','CSを避けたい'],['nE','早出に入れない'],['nC','CSに入れない']];
