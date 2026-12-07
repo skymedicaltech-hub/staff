@@ -971,13 +971,13 @@ body.lvTheme{background:#EDF7F0;background-image:radial-gradient(ellipse at 100%
 #rWrap .head.lvt .vseg button.on{color:#23794A}
 #rWrap .head.lvt .vseg button.on::after{background:#23794A}
 #rWrap .head.lvt .arrows button{color:#23794A;border-color:#BFE2CB}
-#rWrap .head.lvt .tdnow{background:#2E8B57}
+#rWrap .head.lvt .tdnow{background:#7A4FB5}
 #rWrap .head.lvt .fsTop{border-color:#8CC4A0;color:#23794A}
 body.lvTheme #rWrap .hint{color:#5F7F69}
-#rWrap .lvwk .wcard.today{box-shadow:0 0 0 2px #2E8B57;background:#F3FBF5}
-#rWrap .lvwk .wcard.today .wtd{background:#2E8B57}
+#rWrap .lvwk .wcard.today{box-shadow:0 0 0 2px #7A4FB5;background:#F3FBF5}
+#rWrap .lvwk .wcard.today .wtd{background:#7A4FB5}
 #rWrap .lvdus{border-top-color:#CFE6D6}
-#rWrap .lvgo{background:#2E8B57}
+#rWrap .lvgo{background:#7A4FB5}
 /* ---- Ver12.48.0：日のますの長押しで出るメニュー・文字選びを止める ---- */
 #rWrap [data-lp]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 /* ---- Ver12.49.0：長押しで出る、その日の窓（月・週の画面はそのまま） ---- */
@@ -989,7 +989,7 @@ body.lvTheme #rWrap .hint{color:#5F7F69}
 #dayPop .dpHead b{font-size:calc(24px*var(--fs,1));color:#173A56;font-weight:700}
 #dayPop .dpHead b small{font-size:calc(15px*var(--fs,1));font-weight:600;margin-left:1px}
 #dayPop .dpHead .tdnow{font-size:calc(11px*var(--fs,1));color:#fff;background:#217DAD;border-radius:4px;padding:2px 6px}
-#dayPop.lvp0 .dpHead .tdnow{background:#2E8B57}
+#dayPop.lvp0 .dpHead .tdnow{background:#7A4FB5}
 #dayPop .dpX{margin-left:auto;width:40px;height:40px;border:none;border-radius:50%;background:#E3EEF6;color:#173A56;font-size:calc(24px*var(--fs,1));line-height:1}
 #dayPop .dpBody.ro .tdg *{pointer-events:none}
 #dayPop .dpBody.ro .hint{display:none}
@@ -1075,7 +1075,7 @@ html.zoomed #rWrap{touch-action:auto}
 /* Ver12.95.0：「自分」のバッジは薄い緑の地に濃い緑の字（今日・窓・週。院長が決めた） */
 #rWrap .tdg .sl.mine .nm::after,#rWrap .wkc .wa .sl.mine .nm::after{background:#D9F2E1;color:#1E7A45}
 /* Ver12.96.0：「自分」のバッジは濃いめの緑の地に白い字（院長が決めた） */
-#rWrap .tdg .sl.mine .nm::after,#rWrap .wkc .wa .sl.mine .nm::after{background:#2E8B57;color:#fff}
+#rWrap .tdg .sl.mine .nm::after,#rWrap .wkc .wa .sl.mine .nm::after{background:#7A4FB5;color:#fff}
 /* Ver12.97.0：今日の画面・窓の「早出」「名前」「自分」の間を少し広げる（院長が決めた） */
 #rWrap .tdg .sl{gap:16px;padding-left:9px}
 #rWrap .tdg .sl.mine .nm::after{margin-left:12px}
@@ -1091,8 +1091,22 @@ html.zoomed #rWrap{touch-action:auto}
 #rWrap .cmrow.ctdy,#rWrap .cmrow.csel{border:2px solid var(--sky);border-radius:6px;padding:6px 7px;margin:3px -9px}
 #rWrap .cmrow.csel{border-color:#F08A24}
 
+/* ---- Ver12.158.0：事務の「入力」（早出・入力・会計の順。入力＝紫。当番管理と同じ色） ---- */
+#rWrap .sum .I,#rWrap .acnt .I{color:#7A4FB5}
+#rWrap .sl .k.I{background:#7A4FB5;color:#fff}
+#rWrap .pill .k.I{background:#7A4FB5}
+#rWrap .mt.I{background:#7A4FB5}
+#rWrap .an.I{background:#EEE7F7;border-color:#7A4FB5;color:#4F2F80}
+#rWrap .an.I.me{background:#9572C8;color:#fff}
+#rWrap .wkc .wI{background:#EEE7F7}
+#rWrap .wkc .wI>.wk{color:#6A42A3}
+#rWrap .tdg .sl.dI,#rWrap .tdg .sl.dI.mine{background:#EEE7F7}
+#rWrap .tdg .sl.dI .k{background:transparent;color:#6A42A3}
+#rWrap .tdg .sl.dI.empty .k{opacity:.8}
+#rWrap .lvdu.I{border-color:#7A4FB5;color:#7A4FB5}
+
 /* 右上の版数 */
-#rWrap .hello::after,#wWrap .hello::after{content:"Ver 12.155.0";position:absolute;top:6px;right:20px;font-family:"Outfit",sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;color:#538AAE;pointer-events:none}
+#rWrap .hello::after,#wWrap .hello::after{content:"Ver 12.160.0";position:absolute;top:6px;right:20px;font-family:"Outfit",sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;color:#538AAE;pointer-events:none}
 /* Ver12.118.0：練習モードの帯（いちばん上。押せない） */
 #pmBar{position:fixed;top:0;left:0;right:0;z-index:2000;background:#E67E22;color:#fff;font-size:12px;font-weight:700;line-height:16px;text-align:center;padding:3px 6px;pointer-events:none;letter-spacing:.02em}
 html.pm body{padding-top:22px}
@@ -1155,7 +1169,7 @@ html[data-fs] #rWrap .month .arrows{flex:none}
 </style>
 </head>
 <body>
-<!-- 看護師当番 スマホアプリ「当番」 Ver12.155.0（当番表・申し込み・希望・アンケート）。GitHub Pages に toban.html として置きます -->
+<!-- 看護師当番 スマホアプリ「当番」 Ver12.160.0（当番表・申し込み・希望・アンケート）。GitHub Pages に toban.html として置きます -->
 <div id="rWrap"><div id="rApp"><div class="msg">読み込んでいます…</div></div><div class="sheet-bg" id="sheetBg"></div><div class="sheet" id="sheet"></div><div class="confirm" id="confirm"></div></div>
 <div id="wWrap" style="display:none"><div id="wApp"><div class="msg">読み込んでいます…</div></div></div>
 <div id="regBar" style="display:none"><button onclick="regPortal()">スタッフアプリ（入口アプリ）に登録する</button><br>スマホのカメラでQRコードを読んだ人用です。<br>押したあと、スタッフアプリで「QRコードを読んでください」と出るときは、<br>スタッフアプリを開き、その中のカメラでQRカードを読み取ってください<br><a href="#" onclick="regDone();return false">スタッフアプリから開けるようになった人は、ここを押すとこのボタンが消えます</a><br>（このボタンは、QRコードをはじめて読んでから10分たつと出なくなります）</div>
@@ -1196,15 +1210,15 @@ const ContentService={MimeType:{JSON:1}, createTextOutput(s){ return {setMimeTyp
  * スプレッドシートの「拡張機能 → Apps Script」に貼り付けて使います。
  * ファイルはこのコード（コード.gs）だけです。看護師さんのスマホアプリ「当番」は GitHub Pages（toban.html）に置き、ここを呼びます。
  */
-const VER = '12.155.0';
+const VER = '12.160.0';
 const SH = {nurses:'看護師', wishes:'希望', months:'受付', roster:'当番表', survey:'アンケート', changes:'当番の変更', jchg:'事務の当番の変更', frames:'カレンダーの枠', duty:'カレンダー用当番表', calstaff:'カレンダーの担当者', clerks:'事務', jroster:'事務の当番表', leave:'休み', calreq:'カレンダーからの申請'};
 const HEAD = {
   nurses: ['id','名前','合言葉','有効','早出','CS','入れない曜日（早出）','特別に入れる日','入れない曜日（CS）','リーダー（休みの許可）'],
   clerks: ['id','名前','合言葉','有効','リーダー（休みの許可）'],
   leave: ['番号','職種（n＝看護師・j＝事務）','人id','名前','日付','時間（all・am・pm・h＝時間休〈hE＝早出不可・hC＝CS/会計不可・hEC＝両方〉）','理由（院長だけが見る）','状態','申請した日時','決めた人','決めた日時','入れ方（self・dr・pc）','取り消しの申請（日時）','時間休のコメント','不可の印（看護師の全日・午前・午後で、はじめとちがうとき）'],
-  jroster: ['月','更新日時','当番表（事務：早出・会計）'],
+  jroster: ['月','更新日時','当番表（事務：早出・入力・会計）'],
   calreq: ['番号','カレンダーの番号','種類（duty・leave）','日付','枠（E・C・C2）／時間','外れる人id','外れる人','入る人id／職種','入る人','外れる人のOK','入る人のOK','状態','申請した日時','決まった日時','わけ','休みの番号'],   /* Ver12.57.0 */
-  jchg: ['日付','枠（E＝早出・L＝会計）','前の人','新しい人','変えた人（dr＝院長・adm＝アプリ管理者・pc＝当番管理・cal＝カレンダー・n:名前＝本人たち）','日時'],
+  jchg: ['日付','枠（E＝早出・I＝入力・L＝会計）','前の人','新しい人','変えた人（dr＝院長・adm＝アプリ管理者・pc＝当番管理・cal＝カレンダー・n:名前＝本人たち）','日時'],
   wishes: ['月','看護師id','名前','日付','種類','送った日時'],
   months: ['月','しめきり','設定'],
   roster: ['月','確定日時','当番表'],
@@ -1373,21 +1387,31 @@ function clerkOut_(res, from, cfrom){
   res.clerks = read_('clerks').filter(r => r[3] === '1').map(r => r[1]);
   res.leaves = leaveForCal_(from);   /* Ver12.0.0：受理された休み（だれが・いつ・全日／午前／午後だけ。理由は出さない） */
   res.hleaves = leaveHourForCal_(from);   /* Ver12.75.0：時間休（不可の印とコメント） */
+  const NI = jNoInput_();   /* Ver12.159.0 */
   res.clerkDuties = read_('jroster').filter(r => r[0] >= from).sort((a, c) => a[0] < c[0] ? -1 : 1).map(r => {
     let j; try { j = JSON.parse(r[2]); } catch(e){ return null; }
     const days = {}; Object.keys(j.days || {}).forEach(ds => { const x = j.days[ds] || {}; const at = (nm, t) => String(t || (nm ? '2001-01-01T00:00:00.000Z' : ''));   /* 名前があるのに日時がない（前の版のデータ）ときも、日時を返す */
-      days[ds] = {early:String(x.early || ''), late:String(x.late || ''), earlyAt:at(x.early, x.eAt), lateAt:at(x.late, x.lAt)}; });
+      days[ds] = {early:String(x.early || ''), late:String(x.late || ''), earlyAt:at(x.early, x.eAt), lateAt:at(x.late, x.lAt), input:String(x.input || ''), inputAt:at(x.input, x.iAt)};
+      if (NI[ds]) Object.assign(days[ds], {input:'', inputAt:'', noInput:true}); });   /* Ver12.159.0：事務の休みの日は入力なし（名前はかくす） */   /* Ver12.158.0：input・inputAt（前の版のカレンダーは読まない） */
     return {month:r[0], updatedAt:r[1], days:days};
   }).filter(Boolean);
   return res;
 }
 function clerkEdits_(b){
-  if (Array.isArray(b.clerkEdits) && b.clerkEdits.length) jSet_(b.clerkEdits.slice(0, 200).map(e => ({ds:String((e && e.date) || ''), slot:e && e.slot === 'early' ? 'E' : e && e.slot === 'late' ? 'L' : '', name:String((e && e.name) || ''), at:e && e.at})), null, 'cal');
+  if (Array.isArray(b.clerkEdits) && b.clerkEdits.length) jSet_(b.clerkEdits.slice(0, 200).map(e => ({ds:String((e && e.date) || ''), slot:e && e.slot === 'early' ? 'E' : e && e.slot === 'late' ? 'L' : e && e.slot === 'input' ? 'I' : '', name:String((e && e.name) || ''), at:e && e.at})), null, 'cal');
 }
 /* ---- 事務の当番（Ver11.0.0：スタッフが自分たちで入れる。組む・確定・交代はなし） ----
    1ます＝日付×（早出・会計）。入れた日時（eAt・lAt）の新しいほうを残す。
    入れられるのは：事務の人のスマホ（setClerkDuty）、院長のPC（clerkSet）、内視鏡カレンダー（endoscSync の clerkEdits） */
-const J_SLOT = {E:['early','eId','eAt'], L:['late','lId','lAt']};   /* Ver11.3.1：呼び名を「居残り」から「会計」に変えた（データの形 late・L は同じ） */
+const J_SLOT = {E:['early','eId','eAt'], I:['input','iId','iAt'], L:['late','lId','lAt']};   /* Ver12.158.0：入力（I・input）を足した（院長が決めた。早出・入力・会計の順に1人ずつ） */
+/* Ver11.3.1：呼び名を「居残り」から「会計」に変えた（データの形 late・L は同じ） */
+/* Ver12.159.0：事務のだれか1人が休んだ日（受理された全日の休み。テスト用の人・無効の人は数えない）は、入力の当番がない（院長が決めた）。
+   入っていた名前は消さずにかくすだけ（休みを取り消したら、元の名前で入力がもどる）。日付の一覧（{ds:true}）を返す */
+function jNoInput_(){
+  const M = leaveMen_(), out = {};
+  read_('leave').map(leaveObj_).forEach(o => { const p = M['j:'+o.pid]; if (o.grp === 'j' && o.state === 'ok' && o.part === 'all' && p && p.active && !p.test) out[o.ds] = true; });
+  return out;
+}
 /* ---- Ver11.3.0：事務の当番がない日（休診日）の決まり。スマホ・院長のPC・カレンダーで同じにする ----
    ・カレンダーの枠が届いている日：カレンダーの休診（祝日・臨時休診をふくむ）。日曜は、EGD枠もCS枠もなければ休診
    ・枠が届いていない日（再来月など）：日曜と祝日
@@ -1449,6 +1473,7 @@ function jSet_(cells, out, by){
     if (c.id){ who = byId[String(c.id)]; if (!who || !who.active) return; }
     else if (c.name){ who = byName[String(c.name)]; if (!who) return; }   /* 名簿にない名前は入れない */
     if (who.name){ if (!F) F = framesMap_(); if (clerkOff_(c.ds, F)){ if (out) out.off = (out.off || 0) + 1; return; } }   /* Ver11.3.0：休診日には名前を入れない */
+    if (c.slot === 'I'){ const NI = LC.NI || (LC.NI = jNoInput_()); if (NI[c.ds]){ if (out) out.noI = (out.noI || 0) + 1; return; } }   /* Ver12.159.0：事務の休みの日は入力なし */
     if (who.id){ const lv = leaveOn_('j', who.id, c.ds, c.slot, LC); if (lv){ if (out){ out.leave = (out.leave || 0) + 1; out.leaveMsg = lvMsg_(who.name, c.ds, lv); } return; } }   /* Ver12.2.0：休みの人は入れない */
     const ym = c.ds.slice(0,7), m = months[ym] || (months[ym] = jMonth_(ym)), K = J_SLOT[c.slot];
     const d = m.days[c.ds] || (m.days[c.ds] = {early:'', eId:'', late:'', lId:''});
@@ -1468,14 +1493,15 @@ function jSet_(cells, out, by){
 }
 /* 事務の人のスマホ画面用：今月から3か月分。休診日（カレンダーの枠が届いていればそれ、なければ日曜）は出さない */
 function clerkMonths_(){
-  const td = today_(), ym0 = td.slice(0,7), F = framesMap_();
+  const td = today_(), ym0 = td.slice(0,7), F = framesMap_(), NI = jNoInput_();   /* Ver12.159.0 */
   return [0,1,2].map(i => {
     const ym = ymAdd_(ym0, i), m = jMonth_(ym), days = {}, y = +ym.slice(0,4), mo = +ym.slice(5,7), L = new Date(y, mo, 0).getDate();
     for (let d = 1; d <= L; d++){
       const ds = ym+'-'+pad_(d), x = m.days[ds];
       const off = clerkOff_(ds, F);   /* Ver11.3.0：休診日の決まりを1つにそろえた */
-      if (off && !(x && (x.early || x.late))) continue;
-      days[ds] = {early:(x && x.early) || '', eId:(x && x.eId) || '', late:(x && x.late) || '', lId:(x && x.lId) || ''};
+      if (off && !(x && (x.early || x.late || x.input))) continue;
+      days[ds] = {early:(x && x.early) || '', eId:(x && x.eId) || '', input:(x && x.input) || '', iId:(x && x.iId) || '', late:(x && x.late) || '', lId:(x && x.lId) || ''};
+      if (NI[ds]){ delete days[ds].input; delete days[ds].iId; days[ds].noI = true; }   /* Ver12.159.0：事務の休みの日は入力の枠を出さない */
       if (off) days[ds].off = true;   /* 休診日に名前が残っている日（未定にもどすことだけできる） */
     }
     return {ym:ym, at:'', data:{days:days}};
@@ -1506,7 +1532,7 @@ function setClerkDuty(k, ds, slot, id){
     if (pastNg_(ds, v)) return {ok:false, error:PAST_MSG(v)};   /* Ver12.76.0：事務の人・アプリ管理者は今日から。院長は先月の1日から */
     if (ds.slice(0,7) > ymAdd_(today_().slice(0,7), 2)) return {ok:false, error:'入れられるのは、再来月までです。'};
     const out = {};
-    if (!jSet_([{ds:ds, slot:slot, id:String(id || ''), at:''}], out, c ? 'n:'+c.name : v.adm ? 'adm' : 'dr')) return {ok:false, error:out.off ? '休診日には入れられません。' : out.leave ? out.leaveMsg : '入れられませんでした。画面を新しくして、もう一度ためしてください。'};
+    if (!jSet_([{ds:ds, slot:slot, id:String(id || ''), at:''}], out, c ? 'n:'+c.name : v.adm ? 'adm' : 'dr')) return {ok:false, error:out.off ? '休診日には入れられません。' : out.noI ? 'この日は事務の休みがあるので、入力の当番はありません。' : out.leave ? out.leaveMsg : '入れられませんでした。画面を新しくして、もう一度ためしてください。'};
     return c ? clerkRoster_(c) : viewerRoster_(v);
   } finally {
     lock.releaseLock();
@@ -1836,8 +1862,10 @@ function pracMake_(n){
     }
     if (Object.keys(x).length){ (R[ym] = R[ym] || {})[ds] = x; nd++; }
     if (cl.length){
-      const a = cl[jd % cl.length], c2 = cl[(jd + 1) % cl.length];
-      (J[ym] = J[ym] || {})[ds] = {early:a.name, eId:a.id, eAt:at, late:c2.name, lId:c2.id, lAt:at}; jd++;
+      const a = cl[jd % cl.length], c2 = cl[(jd + 1) % cl.length], c3 = cl[(jd + 2) % cl.length];
+      (J[ym] = J[ym] || {})[ds] = {early:a.name, eId:a.id, eAt:at, late:c2.name, lId:c2.id, lAt:at};
+      if (cl.length > 2) Object.assign(J[ym][ds], {input:c3.name, iId:c3.id, iAt:at});   /* Ver12.158.0 */
+      jd++;
     }
   }
   Object.keys(R).forEach(ym => upsert_('roster', ym, [ym, now_(), JSON.stringify({days:R[ym]})]));
@@ -2365,7 +2393,7 @@ function swapDutyByBoss(k, who, ds1, slot1, ds2, slot2){
     if (!okD(ds1) || !okD(ds2) || (ds1 === ds2 && slot1 === slot2)) return {ok:false, error:'入れかえる当番がわかりません。'};
     if (pastNg_(ds1, v) || pastNg_(ds2, v)) return {ok:false, error:PAST_MSG(v)};   /* Ver12.76.0 */
     if (who === 'c'){
-      if (!J_SLOT[slot1] || !J_SLOT[slot2] || slot1 !== slot2) return {ok:false, error:'入れかえは、早出どうし・会計どうしでできます。'};
+      if (!J_SLOT[slot1] || !J_SLOT[slot2] || slot1 !== slot2) return {ok:false, error:'入れかえは、早出どうし・入力どうし・会計どうしでできます。'};
       const lim = ymAdd_(td.slice(0,7), 2);
       if (ds1.slice(0,7) > lim || ds2.slice(0,7) > lim) return {ok:false, error:'入れられるのは、再来月までです。'};
       const cur = (ds, sl) => { const d = jMonth_(ds.slice(0,7)).days[ds]; return (d && d[J_SLOT[sl][1]]) || ''; };
@@ -2483,6 +2511,7 @@ function leaveOn_(grp, pid, ds, slot, C){
   C = C || {};
   const L = C.L || (C.L = read_('leave').map(leaveObj_).filter(o => o.state === 'wait' || o.state === 'ok'));
   const o = L.find(x => x.grp === grp && x.pid === pid && x.ds === ds); if (!o) return null;
+  if (grp === 'j' && slot === 'I') return o.part === 'all' ? o : null;   /* Ver12.158.0：事務の入力は全日の休みだけ止める（午前休・午後休・時間休なら入れる） */
   { const mk = lvMk_(o); if (mk) return mk.indexOf(slot === 'E' ? 'E' : 'C') > 0 ? o : null; }   /* Ver12.75.0：時間休・Ver12.77.0：看護師の不可の印は、不可にした当番だけ */
   if (o.part === 'all') return o;   /* Ver12.75.0：時間休は、不可にした当番だけ */
   if (grp === 'n') return (slot === 'E' ? o.part === 'am' : true) ? o : null;
@@ -2719,7 +2748,7 @@ function leaveHourForCal_(from){
       [0,1].forEach(mi=>{ const ym=ymOf(now.getFullYear(), now.getMonth()+mi), L=new Date(+ym.slice(0,4), +ym.slice(5,7), 0).getDate();
         for (let d=1; d<=L; d++){ const ds=ym+'-'+('0'+d).slice(-2), w=new Date(+ym.slice(0,4), +ym.slice(5,7)-1, d).getDay(); if (w===0) continue; k++;
           if (mi===1 && d>20) continue;   /* 来月の後半は、まだ入っていない見本 */
-          cells.push({ds, slot:'E', id:J[k%3]}, {ds, slot:'L', id:J[(k+1)%3]}); } });
+          cells.push({ds, slot:'E', id:J[k%3]}, {ds, slot:'I', id:J[(k+2)%3]}, {ds, slot:'L', id:J[(k+1)%3]}); } });   /* Ver12.158.0：入力も */
       for (let i=0; i<cells.length; i+=200) jSet_(cells.slice(i, i+200)); }
     const wy=ymOf(now.getFullYear(), now.getMonth()+2), dl=ymOf(now.getFullYear(), now.getMonth()+1), L2=new Date(+wy.slice(0,4), +wy.slice(5,7), 0).getDate();
     admin_({admin:'demo', action:'publish', ym:wy, deadline:dl+'-20T23:59:59+09:00', cfg:{limits:{no:3}, days:Array.from({length:L2},(_,i)=>{ const d=wy+'-'+('0'+(i+1)).slice(-2), w=new Date(+wy.slice(0,4), +wy.slice(5,7)-1, i+1).getDay(); return {d, off:w===0, e:w!==0, c:w!==0, b:w===6||w===1||w===3}; })}});
@@ -2808,7 +2837,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && Da
 /* ===== Ver12.141.0：アプリを自動で新しい版にする（院長が決めた）。
    開いたとき・アプリにもどったとき（1時間に1回まで）と、開いたままなら3時間ごとに、同じ置き場所（GitHub Pages）の toban.html の版数をたしかめる。
    版数がちがえば、入力中・窓を開いている間は待ってから読み直す。GASには何も送らない。合言葉などは送らない */
-const UPD_VER = '12.155.0'; let updLast = 0;
+const UPD_VER = '12.160.0'; let updLast = 0;
 function updBusy(){ const a = document.activeElement; return !!(document.querySelector('#sheet.show, #confirm.show, #ntf, #dayPop.show') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))); }
 function updCheck(force){
   if (DEMO || location.protocol !== 'https:' || document.hidden) return;
@@ -3163,12 +3192,13 @@ demoBar(); regBar(); pmBar();
 /* ===== 当番表・申し込み ===== */
 (function(){
 
-const APP_VER = '12.155.0';
+const APP_VER = '12.160.0';
 const DOW = ['日','月','火','水','木','金','土'];
-const SL = ['E','C','C2'];
-const KEYS = {E:['eId','early'], C:['cId','cs'], C2:['c2Id','cs2']};
-const SNAME = {E:'早出', C:'CS', C2:'CS'};
-const TY = t => t === 'E' ? 'E' : 'C';
+let SL = ['E','C','C2'];   /* Ver12.158.0：事務の当番表を見ているときは ['E','I','C']（早出・入力・会計） */
+const KEYS = {E:['eId','early'], C:['cId','cs'], C2:['c2Id','cs2'], I:['iId','input']};
+const SNAME = {E:'早出', C:'CS', C2:'CS', I:'入力'};
+const TY = t => t === 'E' ? 'E' : t === 'I' ? 'I' : 'C';
+const JSL = t => t === 'E' ? 'E' : t === 'I' ? 'I' : 'L';   /* Ver12.158.0：事務の当番の枠（GAS：E＝早出・I＝入力・L＝会計） */
 const ST = {wait:'返事待ち', done:'成立', no:'お断り', cancel:'取り消し', bad:'無効'};
 let DM = null, side = 0;   /* DM＝自分のデータ。side＝0：自分たちの当番表、1：もう片方（看護師⇔事務）の当番表（見るだけ） */
 let KEY = '', D = null, tab = 'roster', mi = 0, onlyMe = false, busy = false, showPast = false;
@@ -3190,6 +3220,7 @@ function setSide(o, keepYm){
   D = side ? Object.assign({}, DM, {roster:(DM.other && DM.other.roster) || [], changes:[], comments:DM.comments || {}, ro:true, clerk:view}) : ((DM.viewer || DM.stale) ? Object.assign({}, DM, {ro:true}) : DM);   /* Ver11.6.0：院長のQRは、どちらの当番表も見るだけ */
   D = Object.assign({}, D, {roster:fillR(D.roster, view)});   /* Ver12.26.0：当番表がまだなくてもカレンダーを出す。Ver12.46.0：6か月先まで（まだない月は見るだけ） */
   KEYS.C = view ? ['lId','late'] : ['cId','cs']; SNAME.C = view ? '会計' : 'CS';
+  SL = view ? ['E','I','C'] : ['E','C','C2'];   /* Ver12.158.0 */
   { const nv = document.getElementById('nav'); if (nv) nv.style.display = ''; }   /* Ver12.5.1：事務・院長にも下のタブを出す */
   if (side){ onlyMe = false; sel = null; tab = 'roster'; }
   let i = keepYm ? D.roster.findIndex(x => x.ym === keepYm) : -1;
@@ -3249,7 +3280,7 @@ function blankR(clerk, have){
   const t = (DM && DM.today) || dsOf(new Date()), y = +t.slice(0,4), m = +t.slice(5,7), ck = clerk ? 'lId' : 'cId', cn = clerk ? 'late' : 'cs';
   return Array.from({length:AHEAD}, (_, k) => k).map(k => { const d0 = new Date(y, m-1+k, 1), ym = d0.getFullYear()+'-'+pad(d0.getMonth()+1), last = new Date(d0.getFullYear(), d0.getMonth()+1, 0).getDate(), dd = {};
     const OFF = ((DM && DM.leave && DM.leave.off) || []);   /* Ver12.54.0：休診日（日曜・祝日・カレンダーの休診。GASの休みの一覧と同じ）は、わくを出さない */
-    for (let i = 1; i <= last; i++){ const ds = ym+'-'+pad(i); if (pd(ds).getDay() === 0 || OFF.indexOf(ds) >= 0) continue; dd[ds] = {eId:'', early:''}; dd[ds][ck] = ''; dd[ds][cn] = ''; }
+    for (let i = 1; i <= last; i++){ const ds = ym+'-'+pad(i); if (pd(ds).getDay() === 0 || OFF.indexOf(ds) >= 0) continue; dd[ds] = {eId:'', early:''}; if (clerk){ dd[ds].iId = ''; dd[ds].input = ''; } dd[ds][ck] = ''; dd[ds][cn] = ''; }
     return {ym:ym, blank:true, data:{days:dd}}; }).filter(x => !(have || []).includes(x.ym));
 }
 function calNote(){
@@ -3294,10 +3325,11 @@ function tdBody(){
     if ((DM.clerk ? (title === '事務' ? 0 : 1) : (title === '事務' ? 1 : 0)) !== side) return '';   /* Ver12.88.0：その日の窓は、上の切りかえ（看護師／事務）で見ている職種だけ（院長が決めた） */   /* Ver12.84.0：交代でえらんでいる間は、えらんだ職種の当番だけ出す（院長が決めた） */
     let h = '<div class="tdg"><div class="tdh">'+title+lvInl(ds, title === '事務' ? 'j' : 'n')+'</div>';   /* Ver12.40.0：休みの人は見出しの右 */
     if (!has) return h + '<div class="tdn">この当番表は、いま見られません。</div></div>';
-    const L = d ? rows.filter(x => d[x[2]] !== undefined) : [];
+    const L = d ? rows.filter(x => d[x[2]] !== undefined || (x[0] === 'I' && d.noI)) : [];   /* Ver12.160.0：入力なしの日も、入力の段は空欄で残す */
     if (!L.length) return h + '<div class="tdn">当番はありません。</div></div>';
     const bl = nB(title === '事務' ? (DM.clerk ? mine : oth) : (DM.clerk ? oth : mine));   /* Ver12.26.0：まだ当番表のない月 */
-    return h + L.map(x => { const id = d[x[2]], me = own && id && id === DM.me.id;
+    return h + L.map(x => { if (x[0] === 'I' && d.noI) return '<div class="sl dI empty" style="visibility:hidden" aria-hidden="true"><span class="k I">入力</span><span class="nm">　</span></div>';
+      const id = d[x[2]], me = own && id && id === DM.me.id;
       /* Ver12.8.1：院長・アプリ管理者の「当番変更」は、今日の画面でも押して変えられる（g＝0：看護師、1：事務。いま見ている側と同じときだけ選んだ印を出す） */
       const g = title === '事務' ? 1 : 0, gs = DM.clerk ? 1 - g : g;   /* gs＝その組がどちらの側か（0＝自分たちの当番表） */
       const bt = !(g === 0 && nCal) && !nB(g === 0 ? (DM.clerk ? oth : mine) : (DM.clerk ? mine : oth)) && (DM.boss ? pastOK(ds) : ds >= DM.today) && (DM.boss || (gs === 0 && !DM.viewer && !DM.stale && (DM.clerk || !!id)));
@@ -3306,7 +3338,7 @@ function tdBody(){
       return '<div class="sl d'+x[0]+(me?' mine m'+x[0]:'')+(pr?' pnd':'')+(id?'':' empty')+(isSel?' sel':'')+(cand?' cand':'')+(sel && !isSel && !cand?' dim':'')+'"'+(bt?' data-tds="'+ds+'" data-tt="'+x[5]+'" data-tg="'+gs+'" style="cursor:pointer"':'')+'><span class="k '+x[0]+'">'+x[1]+'</span><span class="nm">'+(id ? (pr ? esc(pr.a)+' → '+esc(pr.b)+'<span class="pndT">申請中</span>' : esc(d[x[3]] || '')) : bl ? '未設定' : x[4])+'</span></div>'; }).join('') + '</div>';
   };
   const nCal = !!((((DM.clerk ? oth : mine) || []).find(x => x.ym === ds.slice(0,7)) || {}).data || {}).cal, nB = R => !!((R || []).find(x => x.ym === ds.slice(0,7)) || {}).blank;
-  const NR = [['E','早出','eId','early','なし','E'],['C','CS','cId','cs','なし','C'],['C','CS','c2Id','cs2','なし','C2']], CR = [['E','早出','eId','early','未定','E'],['C','会計','lId','late','未定','C']];
+  const NR = [['E','早出','eId','early','なし','E'],['C','CS','cId','cs','なし','C'],['C','CS','c2Id','cs2','なし','C2']], CR = [['E','早出','eId','early','未定','E'],['I','入力','iId','input','未定','I'],['C','会計','lId','late','未定','C']];   /* Ver12.158.0：入力 */
   const c = (DM.comments || {})[ds];
   let h = '<div class="list tdv">';
 
@@ -3423,11 +3455,11 @@ function rosterTools(){
   if (tdOn()) return '';
   if (!D.roster.length) return '';
   const m = month(), wkv = view !== 'month';
-  let e = 0, c = 0; days(m.ym).forEach(ds => SL.forEach(t => { if (holder(ds,t) === D.me.id){ if (t === 'E') e++; else c++; } }));
+  let e = 0, c = 0, i = 0; days(m.ym).forEach(ds => SL.forEach(t => { if (holder(ds,t) === D.me.id){ if (t === 'E') e++; else if (t === 'I') i++; else c++; } }));
   let h = '';   /* Ver12.27.0：看護師｜事務の当番表の切りかえは、当番表の下へ移した（院長が決めた） */
   if (D.ro && DM.stale && !DM.viewer && !side) return '';
   if (D.ro) return '<div class="tools">'+h+'<div class="filter"><span style="font-size:calc(13px*var(--fs,1));color:var(--sub)">見るだけです（変えられません）</span></div></div>';
-  if (!wkv && !DM.boss && onlyMe) h += '<div class="sum"><div><span class="E">自分の早出</span><span><span class="num">'+e+'</span> 回</span></div><div><span class="C">自分の'+SNAME.C+'</span><span><span class="num">'+c+'</span> 回</span></div></div>';
+  if (!wkv && !DM.boss && onlyMe) h += '<div class="sum"><div><span class="E">自分の早出</span><span><span class="num">'+e+'</span> 回</span></div>'+(D.clerk ? '<div><span class="I">自分の入力</span><span><span class="num">'+i+'</span> 回</span></div>' : '')+'<div><span class="C">自分の'+SNAME.C+'</span><span><span class="num">'+c+'</span> 回</span></div></div>';
   /* Ver12.32.0：「自分の当番だけ」は見出しの枠の中へ移した（rosterHead） */
   return h ? '<div class="tools">'+h+'</div>' : '';
 }
@@ -3466,9 +3498,11 @@ function rosterBody(){
       return '<button class="sl'+(me?' mine':'')+(pr?' pnd':'')+(isSel?' sel':'')+(cand?' cand':'')+(sel && !isSel && !cand?' dim':'')+(id?'':' empty')+'" '+(tap?'data-ds="'+ds+'" data-t="'+t+'"':'data-nt="1" aria-disabled="true"')+'><span class="k '+TY(t)+'">'+SNAME[t]+'</span><span class="nm">'+(id?esc(nm):'未設定')+'</span>'
         + (pr ? '' : changedSlot(ds,t) ? '<span class="ch">⇄</span>' : '') + '</button>';
     };
-    const gE = slots.filter(t => t === 'E'), gC = slots.filter(t => t !== 'E');
+    const gE = slots.filter(t => t === 'E'), gI = slots.filter(t => t === 'I'), gC = slots.filter(t => t !== 'E' && t !== 'I');   /* Ver12.158.0：事務は 早出・入力・会計 */
     const cPad = !D.clerk && gC.length < 2 ? '<div class="wpad"></div>'.repeat(2 - gC.length) : '';   /* CSは2人分の高さをいつも取る */
     h += '<div class="wa wE"><div class="wk">早出</div>'+(gE.length ? gE.map(chip).join('') : '<div class="wpad"></div>')+'</div>'
+      + (D.clerk && !onlyMe && d.noI ? '<div class="wa wI" style="visibility:hidden" aria-hidden="true"><div class="wk">入力</div><div class="wpad"></div></div>' : '')   /* Ver12.159.0：事務のだれかが休む日は入力なし。Ver12.160.0：上に詰めず、真ん中を空欄にして早出・会計の位置を変えない（院長の依頼） */
+      + (D.clerk && d.iId !== undefined && !onlyMe || gI.length ? '<div class="wa wI"><div class="wk">入力</div>'+(gI.length ? gI.map(chip).join('') : '<div class="wpad"></div>')+'</div>' : '')
       + '<div class="wa wC"><div class="wk">'+(D.clerk ? '会計' : 'CS')+'</div>'+gC.map(chip).join('')+cPad+'</div>';
     h += '</div>';
   });
@@ -3486,8 +3520,8 @@ function allCalBody(){
   const ym = month().ym, y = +ym.slice(0,4), m = +ym.slice(5,7), last = new Date(y, m, 0).getDate();
   /* Ver12.36.0：自分の早出・CSの回数は、凡例（早出・CS・自分）の左に小さく（院長が決めた） */
   let me1 = '';
-  if (!D.ro && !DM.boss){ let e = 0, c = 0; days(ym).forEach(ds => SL.forEach(t => { if (holder(ds,t) === D.me.id){ if (t === 'E') e++; else c++; } })); me1 = '<span class="acnt">自分　<span class="E">早出</span> <b>'+e+'</b>回　<span class="C">'+SNAME.C+'</span> <b>'+c+'</b>回</span>'; }
-  let h = '<div class="list"><div class="alg">'+me1+'<span class="an E">早出</span><span class="an C">'+SNAME.C+'</span>'+(D.ro ? '' : '<span class="an me">自分</span>')+'</div>'
+  if (!D.ro && !DM.boss){ let e = 0, c = 0, i = 0; days(ym).forEach(ds => SL.forEach(t => { if (holder(ds,t) === D.me.id){ if (t === 'E') e++; else if (t === 'I') i++; else c++; } })); me1 = '<span class="acnt">自分　<span class="E">早出</span> <b>'+e+'</b>回　'+(D.clerk ? '<span class="I">入力</span> <b>'+i+'</b>回　' : '')+'<span class="C">'+SNAME.C+'</span> <b>'+c+'</b>回</span>'; }
+  let h = '<div class="list"><div class="alg">'+me1+'<span class="an E">早出</span>'+(D.clerk ? '<span class="an I">入力</span>' : '')+'<span class="an C">'+SNAME.C+'</span>'+(D.ro ? '' : '<span class="an me">自分</span>')+'</div>'
     + '<div class="mcal acal"><div class="mwk">'+DOW.map((x,i) => '<div class="s'+i+'">'+x+'</div>').join('')+'</div><div class="mgrid">';
   for (let i = 0; i < new Date(y, m-1, 1).getDay(); i++) h += '<div class="ac blank"></div>';
   for (let d = 1; d <= last; d++){
@@ -3495,7 +3529,8 @@ function allCalBody(){
     const slots = day ? SL.filter(t => day[KEYS[t][0]] !== undefined) : [];
     const cm = cmtOf(ds), dot = cm ? '<span class="mcm" style="background:'+(cm.important && cm.important.length ? (CM_COLOR[cm.important[0].color]||CM_COLOR.black) : '#9FB3C2')+'"></span>' : '';
     h += '<div class="ac s'+w+(slots.length?'':' none')+(ds<D.today?' past':'')+(ds===D.today?' today':'')+(!sel && !popDs && selDay === ds ? ' dsel' : '')+'" data-lp="'+ds+'"'+(slots.length?' data-wk="'+ds+'"':'')+'><span class="mn">'+d+'</span>'
-      + slots.map(t => { const id = holder(ds,t), nm = holderName(ds,t);
+      + (D.clerk && day && day.noI ? ['E','_','C'].filter(t => t === '_' || slots.indexOf(t) >= 0) : slots).map(t => { if (t === '_') return '<span class="an I emp" style="visibility:hidden" aria-hidden="true">　</span>';   /* Ver12.160.0：入力なしの日は真ん中を空欄 */
+          const id = holder(ds,t), nm = holderName(ds,t);
           /* Ver12.8.1：院長・アプリ管理者の「当番変更」は、月の画面のまま名前を押して変えられる（週の画面へは移らない） */
           const bt = tapOK(ds, id, calM(ds)), isSel = bt && sel && sel.ds === ds && sel.t === t, cand = bt && sel && !isSel && candOK(ds, t);
           return '<span class="an '+TY(t)+(pendRel(ds, t)?' pnd':'')+(id && id === D.me.id?' me':'')+(id?'':' emp')+(id && String(nm).length >= 4?' lg':'')+(isSel?' sel':'')+(cand?' cand':'')+(sel && !isSel && !cand?' dim':'')+'"'+(bt?' data-mds="'+ds+'" data-mt="'+t+'"':' data-mno="'+(ds < D.today ? 'past' : blankYm(ds.slice(0,7)) ? 'blank' : calM(ds) ? 'cal' : (D.ro || DM.viewer) ? 'ro' : !id ? 'emp' : 'no')+'"')+'>'+(id?esc(nm):'―')+'</span>'; }).join('') + dot + '</div>';
@@ -3516,11 +3551,11 @@ function calBody(){
   let n = 0;
   for (let d = 1; d <= last; d++){
     const ds = ym+'-'+('0'+d).slice(-2), w = pd(ds).getDay(), day = dayOf(ds);
-    const e = day && holder(ds,'E') === D.me.id, c = day && (holder(ds,'C') === D.me.id || holder(ds,'C2') === D.me.id);
-    if (e || c) n++;
+    const e = day && holder(ds,'E') === D.me.id, c = day && (holder(ds,'C') === D.me.id || holder(ds,'C2') === D.me.id), i = day && D.clerk && holder(ds,'I') === D.me.id;
+    if (e || c || i) n++;
     const cm = cmtOf(ds), dot = cm ? '<span class="mcm" style="background:'+(cm.important && cm.important.length ? (CM_COLOR[cm.important[0].color]||CM_COLOR.black) : '#9FB3C2')+'"></span>' : '';
-    h += '<div class="mc s'+w+(day?'':' none')+(e||c?' on':'')+(ds<D.today?' past':'')+(ds===D.today?' today':'')+'"><span class="mn">'+d+'</span>'
-      + (e ? '<span class="mt E">早出</span>' : '') + (c ? '<span class="mt C">'+SNAME.C+'</span>' : '') + dot + '</div>';
+    h += '<div class="mc s'+w+(day?'':' none')+(e||c||i?' on':'')+(ds<D.today?' past':'')+(ds===D.today?' today':'')+'"><span class="mn">'+d+'</span>'
+      + (e ? '<span class="mt E">早出</span>' : '') + (i ? '<span class="mt I">入力</span>' : '') + (c ? '<span class="mt C">'+SNAME.C+'</span>' : '') + dot + '</div>';
   }
   h += '</div></div>';
   if (!n) h += '<div class="none" style="margin-top:10px">この月は、あなたの当番はありません。</div>';
@@ -3555,7 +3590,7 @@ function effHtml(c, who){
 /* Ver12.9.0：当番の変更を1行で。「12/11（金）　CS　青木さん→伊藤さんに　院長が当番を変えました」 */
 const BYNM = {dr:'院長が当番を変えました', adm:'アプリ管理者が当番を変えました', cal:'内視鏡カレンダーで交代しました', pc:'院長が当番管理で変えました'};
 function chgLine(c){
-  const nm = x => x ? esc(x)+'さん' : 'なし', sn = t => '<span style="display:inline-block;padding:1px 6px;border-radius:4px;color:#fff;font-size:calc(11px*var(--fs,1));font-weight:700;background:'+(TY(t) === 'E' ? '#B76839' : '#287FB8')+'">'+(t === 'E' ? '早出' : t === 'L' ? '会計' : 'CS')+'</span>';
+  const nm = x => x ? esc(x)+'さん' : 'なし', sn = t => '<span style="display:inline-block;padding:1px 6px;border-radius:4px;color:#fff;font-size:calc(11px*var(--fs,1));font-weight:700;background:'+(TY(t) === 'E' ? '#B76839' : TY(t) === 'I' ? '#7A4FB5' : '#287FB8')+'">'+(t === 'E' ? '早出' : t === 'L' ? '会計' : t === 'I' ? '入力' : 'CS')+'</span>';   /* Ver12.158.0：I＝入力 */
   const by = c.by || (c.kind === 'cal' ? (c.msg === '@dr' ? 'dr' : c.msg === '@adm' ? 'adm' : 'cal') : '');
   const sub = t => '<div style="font-size:calc(12px*var(--fs,1));color:var(--sub);margin-top:2px">'+t+'</div>';
   if (c.kind === 'cal') return '<div>'+md(c.ds)+'　'+sn(c.slot)+'　'+nm(c.fromName)+'→'+nm(c.toName)+'に</div>'+sub(BYNM[by]);
@@ -3710,7 +3745,7 @@ function pickBoss(ds, t){
   const other = t === 'C' ? 'C2' : t === 'C2' ? 'C' : null, oid = (!isC && other) ? (holder(ds, other) || '') : '';
   /* いま出している当番表の人たちのうち、入れられる人だけ（同じ種類の当番にもう入っている人・その日に休み〈申請中も〉の人・その当番ができない人は出さない。Ver12.22.0） */
   const d0 = dayOf(ds) || {}, sameIds = (isC ? [] : (t === 'E' ? [] : ['cId','c2Id'])).map(k => d0[k]).filter(x => x && x !== cur);
-  const offIds = lvOk(isC ? 'j' : 'n').concat(lvPend(isC ? 'j' : 'n')).filter(o => o.ds === ds && (!lvMk(o) || lvMk(o).indexOf(t === 'E' ? 'E' : 'C') > 0)).map(o => o.pid);   /* Ver12.75.0・12.77.0：不可の印は不可にした当番だけ */
+  const offIds = lvOk(isC ? 'j' : 'n').concat(lvPend(isC ? 'j' : 'n')).filter(o => o.ds === ds && (isC && t === 'I' ? o.part === 'all' : (!lvMk(o) || lvMk(o).indexOf(t === 'E' ? 'E' : 'C') > 0))).map(o => o.pid);   /* Ver12.158.0：事務の入力は全日の休みだけ止める */   /* Ver12.75.0・12.77.0：不可の印は不可にした当番だけ */
   const list = ((side ? (DM.other && DM.other.nurses) : DM.nurses) || []).filter(n => n.id !== oid && (n.id === cur || (sameIds.indexOf(n.id) < 0 && offIds.indexOf(n.id) < 0 && !n.test && (isC || (t === 'E' ? n.canE !== false : n.canC !== false)))));
   const close = () => { el.classList.remove('show'); bg.classList.remove('show'); };
   const ask = id => {
@@ -3723,7 +3758,7 @@ function pickBoss(ds, t){
       close(); if (busy) return; busy = true;
       const run = google.script.run.withSuccessHandler(r => { busy = false; if (!r || !r.ok){ toast(r && r.error || '変えられませんでした。'); load(); return; } const ym = D.roster[mi] ? D.roster[mi].ym : ''; DM = r; setSide(side, ym); toast('変えました'); render(); })
         .withFailureHandler(e => { busy = false; toast('変えられませんでした。電波を確かめて、もう一度ためしてください。'); });
-      if (isC) run.setClerkDuty(KEY, ds, t === 'E' ? 'E' : 'L', id); else run.setDutyByBoss(KEY, ds, t, id);
+      if (isC) run.setClerkDuty(KEY, ds, JSL(t), id); else run.setDutyByBoss(KEY, ds, t, id);
     };
   };
   /* Ver12.22.1：「青木 → 伊藤　遠藤」のように、いまの人のあとに入れられる人を並べる（院長が決めた） */
@@ -3750,7 +3785,7 @@ function pickClerk(ds, t){
     close(); const id = b.dataset.id; if (id === cur || busy) return; busy = true;
     google.script.run.withSuccessHandler(r => { busy = false; if (!r.ok){ toast(r.error); load(); return; } const ym = D.roster[mi] ? D.roster[mi].ym : ''; DM = r; setSide(0, ym); toast('入れました'); render(); })
       .withFailureHandler(e => { busy = false; toast('入れられませんでした。電波を確かめて、もう一度ためしてください。'); })
-      .setClerkDuty(KEY, ds, t === 'E' ? 'E' : 'L', id);
+      .setClerkDuty(KEY, ds, JSL(t), id);
   }; });
 }
 function tapSlot(ds, t){
@@ -3932,9 +3967,10 @@ function lvCalHtml(){
   const me = DM.me.id, dayOf2 = ds => { const m = (DM.roster || []).find(x => x.ym === ds.slice(0,7)); return m && m.data && m.data.days ? m.data.days[ds] : null; };
   const myDuty = ds => { const d = dayOf2(ds); if (!d) return []; const r = [];
     if (d.eId === me) r.push(['E','早出']);
+    if (DM.clerk && d.iId === me) r.push(['I','入力']);   /* Ver12.158.0 */
     if (DM.clerk){ if (d.lId === me) r.push(['C','会計']); } else if (d.cId === me || d.c2Id === me) r.push(['C','CS']);
     return r; };
-  const dTag = x => x ? '<span style="display:block;text-align:center;font-size:calc(10.5px*var(--fs,1));font-weight:700;line-height:calc(14px*var(--fs,1));height:calc(16px*var(--fs,1));border-radius:3px;background:#fff;color:'+(x[0] === 'E' ? '#B76839' : '#287FB8')+';border:1px solid '+(x[0] === 'E' ? '#B76839' : '#287FB8')+';margin-bottom:1px;box-sizing:border-box">'+x[1]+'</span>' : '<span style="display:block;height:calc(16px*var(--fs,1));margin-bottom:1px"></span>';
+  const dTag = x => x ? '<span style="display:block;text-align:center;font-size:calc(10.5px*var(--fs,1));font-weight:700;line-height:calc(14px*var(--fs,1));height:calc(16px*var(--fs,1));border-radius:3px;background:#fff;color:'+(x[0] === 'E' ? '#B76839' : x[0] === 'I' ? '#7A4FB5' : '#287FB8')+';border:1px solid '+(x[0] === 'E' ? '#B76839' : x[0] === 'I' ? '#7A4FB5' : '#287FB8')+';margin-bottom:1px;box-sizing:border-box">'+x[1]+'</span>' : '<span style="display:block;height:calc(16px*var(--fs,1));margin-bottom:1px"></span>';
   const lvOf = ds => ok.filter(o => o.ds === ds).map(o => tag(o, false)).concat(pe.filter(o => o.ds === ds).map(o => tag(o, true)));
   /* Ver12.15.0：休みは白抜き文字で目立たせる（受理＝赤、申請中＝だいだい）。当番は枠だけ。並びは 1段目＝休み、2段目＝早出、3段目＝CS（会計） */
   const tag = (o, pend) => '<span style="display:block;text-align:center;font-size:calc(10.5px*var(--fs,1));font-weight:700;line-height:calc(15px*var(--fs,1));height:calc(16px*var(--fs,1));border-radius:3px;padding:0 1px;white-space:nowrap;overflow:hidden;color:#fff;margin-bottom:1px;'
@@ -3945,11 +3981,11 @@ function lvCalHtml(){
   for (let i = 0; i < new Date(y, m-1, 1).getDay(); i++) h += '<div class="ac blank"></div>';
   for (let d = 1; d <= last; d++){
     const ds = ym+'-'+pad(d), w = pd(ds).getDay(), off = lvOffDay(ds), can = ds > td && !off && ds <= addD(td, 200);
-    const wk = Math.floor((d - 1 + new Date(y, m-1, 1).getDay()) / 7), du = myDuty(ds), hasE = du.find(x => x[0] === 'E'), hasC = du.find(x => x[0] === 'C');
-    const L = '<div style="min-height:calc('+(wkMax[wk] * 17)+'px*var(--fs,1))">'+lvOf(ds).join('')+'</div>' + (off ? '' : dTag(hasE) + dTag(hasC));
+    const wk = Math.floor((d - 1 + new Date(y, m-1, 1).getDay()) / 7), du = myDuty(ds), hasE = du.find(x => x[0] === 'E'), hasC = du.find(x => x[0] === 'C'), hasI = du.find(x => x[0] === 'I');
+    const L = '<div style="min-height:calc('+(wkMax[wk] * 17)+'px*var(--fs,1))">'+lvOf(ds).join('')+'</div>' + (off ? '' : dTag(hasE) + (DM.clerk ? dTag(hasI) : '') + dTag(hasC));   /* Ver12.158.0：事務は 早出・入力・会計 */
     h += '<div class="ac s'+w+(ds < td ? ' past' : '')+(ds === td ? ' today' : '')+(off ? ' none' : '')+(popDs === ds ? ' dsel' : '')+'" data-lp="'+ds+'"'+(can ? ' data-lvday="'+ds+'" style="cursor:pointer"' : '')+'><span class="mn">'+d+'</span>'+L+'</div>';
   }
-  h += '</div></div><p class="hint">日を押すと、その日の休みを申請できます。<span style="border:1px solid #B76839;color:#B76839;border-radius:3px;padding:0 4px;font-weight:700">早出</span><span style="border:1px solid #287FB8;color:#287FB8;border-radius:3px;padding:0 4px;font-weight:700;margin-left:2px">'+(DM.clerk ? '会計' : 'CS')+'</span>＝自分の当番。<span style="background:#D2484A;color:#fff;border-radius:3px;padding:0 4px;font-weight:700">赤</span>＝休み、<span style="background:#D9891E;color:#fff;border-radius:3px;padding:0 4px;font-weight:700">オレンジ</span>＝申請中。前＝午前、後＝午後。</p>';
+  h += '</div></div><p class="hint">日を押すと、その日の休みを申請できます。<span style="border:1px solid #B76839;color:#B76839;border-radius:3px;padding:0 4px;font-weight:700">早出</span>'+(DM.clerk ? '<span style="border:1px solid #7A4FB5;color:#7A4FB5;border-radius:3px;padding:0 4px;font-weight:700;margin-left:2px">入力</span>' : '')+'<span style="border:1px solid #287FB8;color:#287FB8;border-radius:3px;padding:0 4px;font-weight:700;margin-left:2px">'+(DM.clerk ? '会計' : 'CS')+'</span>＝自分の当番。<span style="background:#D2484A;color:#fff;border-radius:3px;padding:0 4px;font-weight:700">赤</span>＝休み、<span style="background:#D9891E;color:#fff;border-radius:3px;padding:0 4px;font-weight:700">オレンジ</span>＝申請中。前＝午前、後＝午後。</p>';
   return h;
 }
 /* ---------- Ver12.41.0：休み申請の画面も「今日・週・月」（院長が決めた）。見出しは当番表と同じ形で赤。日を押すと申請 ---------- */
@@ -3976,6 +4012,7 @@ function lvMyDuty(ds){
   const me = DM.me.id, m = (DM.roster || []).find(x => x.ym === ds.slice(0,7)), d = m && m.data && m.data.days ? m.data.days[ds] : null, r = [];
   if (!d) return r;
   if (d.eId === me) r.push(['E','早出']);
+  if (DM.clerk && d.iId === me) r.push(['I','入力']);   /* Ver12.158.0 */
   if (DM.clerk){ if (d.lId === me) r.push(['C','会計']); } else if (d.cId === me || d.c2Id === me) r.push(['C','CS']);
   return r;
 }
@@ -4071,7 +4108,7 @@ function ntfCheck(){
     (DM.roster || []).forEach(m => {
       if (!m || m.blank || !m.data || m.data.cal || !m.data.days || m.ym < today.slice(0,7)) return;
       const dd = m.data.days, L = [];
-      Object.keys(dd).sort().forEach(ds => { if (!dd[ds]) return; ['E','C'].forEach(g => { if (SL.some(t => (t === 'E') === (g === 'E') && dd[ds][NK[t]] === me)) L.push(ds+'|'+g); }); });
+      Object.keys(dd).sort().forEach(ds => { if (!dd[ds]) return; ['E','C'].forEach(g => { if (['E','C','C2'].some(t => (t === 'E') === (g === 'E') && dd[ds][NK[t]] === me)) L.push(ds+'|'+g);   /* Ver12.158.0：SL は見ている当番表で変わるので、看護師の枠を書く */ }); });
       cur[m.ym] = L;
       items.push({k:'r:'+m.ym, t:(+m.ym.slice(5,7))+'月の当番表が登録されました', h:'<div style="font-size:calc(12px*var(--fs,1));color:var(--sub)">「当番表」のタブで見られます</div>'});
     });
@@ -4215,7 +4252,7 @@ function lvBossHits(grp, pid, ds, part, nk){
   const R = grp === 'j' ? ((DM.other && DM.other.roster) || []) : (DM.roster || []), m = R.find(x => x.ym === ds.slice(0,7)), d = m && m.data && m.data.days && m.data.days[ds];
   if (!d) return [];
   const half = [3,6].indexOf(pd(ds).getDay()) >= 0 || ((DM.leave && DM.leave.half) || []).indexOf(ds) >= 0;
-  const S = grp === 'j' ? [['E','eId','early','早出'],['C','lId','late','会計']] : [['E','eId','early','早出'],['C','cId','cs','CS'],['C2','c2Id','cs2','CS']];
+  const S = grp === 'j' ? [['E','eId','early','早出'],['I','iId','input','入力'],['C','lId','late','会計']] : [['E','eId','early','早出'],['C','cId','cs','CS'],['C2','c2Id','cs2','CS']];
   const mk = lvHr(part) ? part : (grp === 'n' && nk) || '';   /* Ver12.77.0：看護師の不可の印 */
   const use = mk ? (mk.indexOf('E') > 0 ? ['E'] : []).concat(mk.indexOf('C') > 0 ? ['C','C2'] : []) : grp === 'j' ? (part === 'all' ? ['E','C'] : part === 'am' ? (half ? ['E','C'] : ['E']) : ['C']) : (part === 'pm' ? ['C','C2'] : ['E','C','C2']);   /* Ver12.75.0：時間休 */
   return S.filter(x => use.indexOf(x[0]) >= 0 && d[x[1]] === pid).map(x => ({slot:x[0], label:x[3], cal:grp === 'n' && !!m.data.cal, day:d, S:S}));
@@ -4223,9 +4260,9 @@ function lvBossHits(grp, pid, ds, part, nk){
 /* 交代の人をえらぶ画面。「あとで決める」は当番をそのままにする（「交代が必要な当番」に出る） */
 function lvSwapSheet(grp, pid, ds, part, type, hits, cm, nk){
   const ppl = (grp === 'j' ? (DM.other && DM.other.nurses) : DM.nurses) || [], me = ppl.find(n => n.id === pid) || {name:''};
-  const offOf = sl => lvOk(grp).concat(lvPend(grp)).filter(o => o.ds === ds && (!lvMk(o) || lvMk(o).indexOf(sl === 'E' ? 'E' : 'C') > 0)).map(o => o.pid);   /* Ver12.75.0・12.77.0：不可の印は不可にした当番だけ */
+  const offOf = sl => lvOk(grp).concat(lvPend(grp)).filter(o => o.ds === ds && (sl === 'I' ? o.part === 'all' : (!lvMk(o) || lvMk(o).indexOf(sl === 'E' ? 'E' : 'C') > 0))).map(o => o.pid);   /* Ver12.158.0：入力は全日の休みだけ */   /* Ver12.75.0・12.77.0：不可の印は不可にした当番だけ */
   const cand = h => ppl.filter(n => n.id !== pid && offOf(h.slot).indexOf(n.id) < 0 && (!!n.test === !!me.test) && (grp === 'j' || (h.slot === 'E' ? n.canE !== false : n.canC !== false))
-    && !h.S.some(x => x[0] !== h.slot && (x[0] === 'E') === (h.slot === 'E') && h.day[x[1]] === n.id));
+    && !h.S.some(x => x[0] !== h.slot && TY(x[0]) === TY(h.slot) && h.day[x[1]] === n.id));   /* Ver12.158.0：同じ種類（CSの1人目・2人目）だけ。事務の入力と会計は別の種類 */
   const s = sheet('<button class="lvx" data-close aria-label="閉じる">×</button><h3>'+md(ds)+'　'+esc(me.name)+'さんの当番</h3>'
     + '<div class="sub">'+esc(me.name)+'さんは、この日に当番が入っています。代わりの人をえらんでください。</div>'
     + hits.map((h, k) => '<div style="margin-top:10px"><div style="font-size:calc(13px*var(--fs,1));font-weight:700;color:#64748B;margin-bottom:4px">'+h.label+'（'+esc(me.name)+'さんの代わり）</div>'
@@ -4238,7 +4275,7 @@ function lvSwapSheet(grp, pid, ds, part, type, hits, cm, nk){
     const call = (fn, args) => new Promise(res => google.script.run.withSuccessHandler(r => res(r || {ok:false})).withFailureHandler(() => res({ok:false, error:'送れませんでした。電波のよいところで、もう一度。'}))[fn].apply(null, [KEY].concat(args)));
     const ng = [];
     for (const x of pick){
-      const r = grp === 'j' ? await call('setClerkDuty', [ds, x.h.slot === 'E' ? 'E' : 'L', x.id]) : await call('setDutyByBoss', [ds, x.h.slot, x.id]);
+      const r = grp === 'j' ? await call('setClerkDuty', [ds, JSL(x.h.slot), x.id]) : await call('setDutyByBoss', [ds, x.h.slot, x.id]);
       if (!r.ok) ng.push(x.h.label+'：'+(r.error || '変えられませんでした'));
     }
     const r = await call('leaveSetByBoss', [{grp:grp, pid:pid, ds:ds, part:part, type:type, cm:cm || '', nk:nk || ''}]);
@@ -4320,7 +4357,7 @@ window.R = {show(t){ tab = t; if (D) render(); }, restart(){ D = null; DM = null
 /* ===== 希望・アンケート ===== */
 (function(){
 
-const APP_VER = '12.155.0';
+const APP_VER = '12.160.0';
 const DOW = ['日','月','火','水','木','金','土'];
 /* 希望は日ごとに2文字：[早出][CS]（'a'＝避けたい、'n'＝入れない、'-'＝なし） */
 const PENS = [['aE','早出を避けたい'],['aC','CSを避けたい'],['nE','早出に入れない'],['nC','CSに入れない']];
