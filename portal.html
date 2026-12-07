@@ -400,7 +400,7 @@
 /* =========================================================
    スカイ スタッフアプリ(入口アプリ)
    ========================================================= */
-const VERSION = 'Ver3.9.1';
+const VERSION = 'Ver3.12.0';
 // GASのアドレスは、同じ場所に置く portal-config.js に書きます(このファイルには書きません)。
 // portal-config.js が無い・空欄のときは、見本データで動きます。
 const GAS_URL = (typeof window.PORTAL_GAS_URL === 'string' && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(window.PORTAL_GAS_URL.trim())) ? window.PORTAL_GAS_URL.trim() : '';
@@ -409,7 +409,7 @@ const LS_KEY  = 'skyPortal_k';
 const LS_CACHE= 'skyPortal_cache';
 const LS_FS   = 'skyStaff_fs';      // 文字の大きさ('l'=大・'xl'=特大。標準のときは消す)。Ver3.5.2〜 スタッフ向けアプリで共通の名前(資料「スタッフアプリの決まり」)。このスマホの中だけ。GASには送らない
 const LS_FS_OLD = 'skyPortal_fs';   // Ver3.5.0〜3.5.1 の名前(1回だけ新しい名前へ移す)
-const LS_PURL = 'skyPortal_myqr';   // 読み取った個人QR(このスマホの中だけに保存。GASには送らない)
+const LS_PURL = 'skyPortal_myqr';   // 読み取った個人QR(このスマホの中だけに保存。アドレスはGASに送らない。Ver3.12.0〜 アプリIDだけは送る=院長が「だれが読み取りずみか」を見るため)
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -491,7 +491,9 @@ function demoData(key, role){
 // Ver3.4.22〜 電波が一瞬とぎれた・GASの返事がおそいときに、すぐ「通信できない」にしないよう、
 //   1回20秒まで待ち、だめなら少し間をおいて2回までやり直す(合言葉がちがう返事のときはやり直さない)
 async function fetchOnce(key){
-  const u = GAS_URL + '?action=list&k=' + encodeURIComponent(key) + '&t=' + Date.now();
+  // Ver3.12.0〜 個人QRを読み取りずみのアプリIDだけを付ける(アドレス・相手アプリの合言葉は送らない)
+  const qrIds = Object.keys(myQR()).filter(id => /^[A-Za-z0-9_-]{1,40}$/.test(id)).slice(0, 30).join(',');
+  const u = GAS_URL + '?action=list&k=' + encodeURIComponent(key) + '&qr=' + encodeURIComponent(qrIds) + '&t=' + Date.now();
   const ctl = (typeof AbortController === 'function') ? new AbortController() : null;
   const tm = ctl ? setTimeout(() => ctl.abort(), 20000) : 0;
   try {
