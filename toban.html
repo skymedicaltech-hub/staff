@@ -1106,7 +1106,7 @@ html.zoomed #rWrap{touch-action:auto}
 #rWrap .lvdu.I{border-color:#7A4FB5;color:#7A4FB5}
 
 /* 右上の版数 */
-#rWrap .hello::after,#wWrap .hello::after{content:"Ver 12.162.0";position:absolute;top:6px;right:20px;font-family:"Outfit",sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;color:#538AAE;pointer-events:none}
+#rWrap .hello::after,#wWrap .hello::after{content:"Ver 12.164.0";position:absolute;top:6px;right:20px;font-family:"Outfit",sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;color:#538AAE;pointer-events:none}
 /* Ver12.118.0：練習モードの帯（いちばん上。押せない） */
 #pmBar{position:fixed;top:0;left:0;right:0;z-index:2000;background:#E67E22;color:#fff;font-size:12px;font-weight:700;line-height:16px;text-align:center;padding:3px 6px;pointer-events:none;letter-spacing:.02em}
 html.pm body{padding-top:22px}
@@ -1169,7 +1169,7 @@ html[data-fs] #rWrap .month .arrows{flex:none}
 </style>
 </head>
 <body>
-<!-- 看護師当番 スマホアプリ「当番」 Ver12.162.0（当番表・申し込み・希望・アンケート）。GitHub Pages に toban.html として置きます -->
+<!-- 看護師当番 スマホアプリ「当番」 Ver12.164.0（当番表・申し込み・希望・アンケート）。GitHub Pages に toban.html として置きます -->
 <div id="rWrap"><div id="rApp"><div class="msg">読み込んでいます…</div></div><div class="sheet-bg" id="sheetBg"></div><div class="sheet" id="sheet"></div><div class="confirm" id="confirm"></div></div>
 <div id="wWrap" style="display:none"><div id="wApp"><div class="msg">読み込んでいます…</div></div></div>
 <div id="regBar" style="display:none"><button onclick="regPortal()">スタッフアプリ（入口アプリ）に登録する</button><br>スマホのカメラでQRコードを読んだ人用です。<br>押したあと、スタッフアプリで「QRコードを読んでください」と出るときは、<br>スタッフアプリを開き、その中のカメラでQRカードを読み取ってください<br><a href="#" onclick="regDone();return false">スタッフアプリから開けるようになった人は、ここを押すとこのボタンが消えます</a><br>（このボタンは、QRコードをはじめて読んでから10分たつと出なくなります）</div>
@@ -1210,7 +1210,7 @@ const ContentService={MimeType:{JSON:1}, createTextOutput(s){ return {setMimeTyp
  * スプレッドシートの「拡張機能 → Apps Script」に貼り付けて使います。
  * ファイルはこのコード（コード.gs）だけです。看護師さんのスマホアプリ「当番」は GitHub Pages（toban.html）に置き、ここを呼びます。
  */
-const VER = '12.160.0';
+const VER = '12.164.0';
 const SH = {nurses:'看護師', wishes:'希望', months:'受付', roster:'当番表', survey:'アンケート', changes:'当番の変更', jchg:'事務の当番の変更', frames:'カレンダーの枠', duty:'カレンダー用当番表', calstaff:'カレンダーの担当者', clerks:'事務', jroster:'事務の当番表', leave:'休み', calreq:'カレンダーからの申請'};
 const HEAD = {
   nurses: ['id','名前','合言葉','有効','早出','CS','入れない曜日（早出）','特別に入れる日','入れない曜日（CS）','リーダー（休みの許可）'],
@@ -1458,6 +1458,14 @@ function jLog_(logs){
   const rows = read_('jchg').concat(logs.map(x => [x.ds, x.slot, x.from, x.to, x.by, x.at]));
   write_('jchg', rows.slice(-300));
 }
+/* Ver12.164.0：その事務の人がいま入っている当番（今日から先）のうち、前にほかの人が入っていた所（'日付|枠' → 前の人の名前）。
+   スマホの「自分の当番が変わりました」で、いったん未定になった所に入ったときも知らせるため（院長が決めた）。変更の記録（シート「事務の当番の変更」）から読むだけ */
+function jWas_(c, months){
+  const td = today_(), K = {E:'eId', I:'iId', L:'lId'}, mine = {}, out = {};
+  (months || []).forEach(m => { const dd = (m.data && m.data.days) || {}; Object.keys(dd).forEach(ds => { if (ds < td) return; Object.keys(K).forEach(sl => { if (dd[ds][K[sl]] === c.id) mine[ds+'|'+sl] = 1; }); }); });
+  read_('jchg').forEach(r => { const k = r[0]+'|'+r[1]; if (mine[k] && r[2] && r[2] !== c.name) out[k] = String(r[2]).slice(0, 40); });   /* 新しい行があとなので、いちばん新しい「前の人」が残る */
+  return out;
+}
 function jHist_(name){   /* Ver12.12.0：新しい順に5つ。name があれば、その人が前の人・新しい人の記録だけ */
   return read_('jchg').map((r, i) => ({kind:'j', ds:r[0], slot:r[1], fromName:r[2], toName:r[3], by:r[4], at:r[5], _i:i}))
     .filter(x => !name || x.fromName === name || x.toName === name)
@@ -1516,6 +1524,7 @@ function clerkRoster_(c){
   /* Ver12.25.2：事務のスマホにも、カレンダーの「この日のコメント」（重要・普通。秘密コメントは来ない）を出す（院長が決めた） */
   { const ms = res.roster.map(x => x.ym).concat(nr.map(x => x.ym)); const cm = commentsOf_(cmMonths_(ms)); Object.keys(cm).forEach(k => { if (k[0] === '@') delete cm[k]; }); res.comments = cm; }
   res.leave = leaveFor_({grp:'j', id:c.id, name:c.name, test:c.test === true, leader:c.leader === true});   /* Ver12.0.0 */
+  res.jwas = jWas_(c, res.roster);   /* Ver12.164.0 */
   res.hist = jHist_(); res.jmine = jHist_(c.name);   /* Ver12.10.0〜12.12.0：事務の当番の変更履歴（全員・自分。新しい順に5つ） */
   return res;
 }
@@ -2837,7 +2846,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && Da
 /* ===== Ver12.141.0：アプリを自動で新しい版にする（院長が決めた）。
    開いたとき・アプリにもどったとき（1時間に1回まで）と、開いたままなら3時間ごとに、同じ置き場所（GitHub Pages）の toban.html の版数をたしかめる。
    版数がちがえば、入力中・窓を開いている間は待ってから読み直す。GASには何も送らない。合言葉などは送らない */
-const UPD_VER = '12.162.0'; let updLast = 0;
+const UPD_VER = '12.164.0'; let updLast = 0;
 function updBusy(){ const a = document.activeElement; return !!(document.querySelector('#sheet.show, #confirm.show, #ntf, #dayPop.show') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))); }
 function updCheck(force){
   if (DEMO || location.protocol !== 'https:' || document.hidden) return;
@@ -3192,7 +3201,7 @@ demoBar(); regBar(); pmBar();
 /* ===== 当番表・申し込み ===== */
 (function(){
 
-const APP_VER = '12.162.0';
+const APP_VER = '12.164.0';
 const DOW = ['日','月','火','水','木','金','土'];
 let SL = ['E','C','C2'];   /* Ver12.158.0：事務の当番表を見ているときは ['E','I','C']（早出・入力・会計） */
 const KEYS = {E:['eId','early'], C:['cId','cs'], C2:['c2Id','cs2'], I:['iId','input']};
@@ -3783,7 +3792,7 @@ function pickClerk(ds, t){
   document.getElementById('sheetBg').onclick = close; el.querySelector('#cfNo').onclick = close;
   el.querySelectorAll('.pick button').forEach(b => { b.onclick = () => {
     close(); const id = b.dataset.id; if (id === cur || busy) return; busy = true;
-    google.script.run.withSuccessHandler(r => { busy = false; if (!r.ok){ toast(r.error); load(); return; } const ym = D.roster[mi] ? D.roster[mi].ym : ''; DM = r; clerkMineSave(); setSide(0, ym); toast('入れました'); render(); })   /* Ver12.162.0：自分で変えた分は知らせない */
+    google.script.run.withSuccessHandler(r => { busy = false; if (!r.ok){ toast(r.error); load(); return; } const ym = D.roster[mi] ? D.roster[mi].ym : ''; clerkMineSet(ds, t, id); DM = r; setSide(0, ym); toast('入れました'); render(); })   /* Ver12.162.0・12.163.0：このスマホで自分が変えた所は知らせない */
       .withFailureHandler(e => { busy = false; toast('入れられませんでした。電波を確かめて、もう一度ためしてください。'); })
       .setClerkDuty(KEY, ds, JSL(t), id);
   }; });
@@ -4098,16 +4107,25 @@ function badges(nIn){
 function ntfLoad(){ try { const a = JSON.parse(localStorage.getItem(LSK('toban_ntf')) || 'null'); return Array.isArray(a) ? a : null; } catch(e){ return null; } }
 function ntfSave(a){ try { localStorage.setItem(LSK('toban_ntf'), JSON.stringify(a.slice(-300))); } catch(e){} }
 /* Ver12.162.0：事務の人にも「自分の当番が変わりました」のお知らせ（院長の依頼）。事務の当番は申し込みなしでだれでも変えられるので、変えられた本人が気づけるように。
-   前の自分の当番（日付と枠だけ）をこのスマホの中だけに覚え（toban_mine。j:1）、開いたときに比べる。このスマホで自分が変えた分は、その場で覚え直すので知らせない。GASには何も送らない */
+   Ver12.163.0：知らせるのは交代した分だけ（院長が決めた）＝ほかの人が入っていた所に自分が入った／自分が入っていた所から外れた。未定の所に入ったのは知らせない（翌月をまとめて入れたときに全部並ばないように）。
+   前の事務の当番（日付・枠・人の番号だけ）をこのスマホの中だけに覚え（toban_mine。j:2）、開いたときに比べる。このスマホで自分が変えた所は、その場で覚え直すので知らせない。GASには何も送らない */
 function clerkMine(){
-  const me = DM.me.id, today = String(DM.today || ''), cur = {};
+  const today = String(DM.today || ''), cur = {};
   (DM.roster || []).forEach(m => { if (!m || m.blank || !m.data || !m.data.days || m.ym < today.slice(0,7)) return;
-    const dd = m.data.days, L = [];
-    Object.keys(dd).sort().forEach(ds => { const d = dd[ds]; if (!d) return; [['E','eId'],['I','iId'],['C','lId']].forEach(x => { if (d[x[1]] === me) L.push(ds+'|'+x[0]); }); });
+    const dd = m.data.days, L = {};
+    Object.keys(dd).forEach(ds => { const d = dd[ds]; if (!d) return; [['E','eId'],['I','iId'],['C','lId']].forEach(x => { if (d[x[1]]) L[ds+'|'+x[0]] = d[x[1]]; }); });
     cur[m.ym] = L; });
   return cur;
 }
-function clerkMineSave(){ if (!DM || !DM.clerk || DM.viewer || DM.pv || DM.stale) return; try { localStorage.setItem(LSK('toban_mine'), JSON.stringify({me:DM.me.id, j:1, m:clerkMine()})); } catch(e){} }
+const clerkMineOk = () => DM && DM.clerk && !DM.viewer && !DM.pv && !DM.stale;
+function clerkMineSave(){ if (!clerkMineOk()) return; try { localStorage.setItem(LSK('toban_mine'), JSON.stringify({me:DM.me.id, j:2, m:clerkMine()})); } catch(e){} }
+/* このスマホで自分が変えた1ますだけを覚え直す（ほかの人が変えた分は、このあとのお知らせで出す） */
+function clerkMineSet(ds, t, id){
+  if (!clerkMineOk()) return;
+  try { const pv = JSON.parse(localStorage.getItem(LSK('toban_mine')) || 'null'); if (!pv || pv.j !== 2 || pv.me !== DM.me.id || !pv.m || !pv.m[ds.slice(0,7)]) return;
+    const k = ds+'|'+(t === 'E' ? 'E' : t === 'I' ? 'I' : 'C'); if (id) pv.m[ds.slice(0,7)][k] = id; else delete pv.m[ds.slice(0,7)][k];
+    localStorage.setItem(LSK('toban_mine'), JSON.stringify(pv)); } catch(e){}
+}
 function ntfCheck(){
   if (!DM || DM.viewer || DM.pv || DM.stale || document.getElementById('ntf')) return;
   const me = DM.me.id, items = [];
@@ -4139,16 +4157,23 @@ function ntfCheck(){
     }
     try { localStorage.setItem(LSK('toban_mine'), JSON.stringify({me:me, ids:ids.slice(-500), m:cur})); } catch(e){}
   }
-  if (DM.clerk){   /* Ver12.162.0 */
+  if (DM.clerk){   /* Ver12.162.0・12.163.0：交代した分だけ */
     const today = String(DM.today || ''), cur = clerkMine(), LBL = {E:'早出', I:'入力', C:'会計'};
+    const nmOf = id => { const n = (DM.nurses || []).find(x => x.id === id); return n ? n.name : ''; };
+    const JW = (DM.jwas && typeof DM.jwas === 'object') ? DM.jwas : {};
+    const dayOf0 = ds => { const m = (DM.roster || []).find(x => x.ym === ds.slice(0,7)); return (m && m.data && m.data.days && m.data.days[ds]) || {}; };
     let pv = null; try { pv = JSON.parse(localStorage.getItem(LSK('toban_mine')) || 'null'); } catch(e){}
-    if (pv && pv.m && pv.j === 1 && pv.me === me){
+    if (pv && pv.m && pv.j === 2 && pv.me === me){
       Object.keys(cur).forEach(ym => { const was = pv.m[ym]; if (!was) return;
-        const ok = x => x.slice(0,10) >= today;
-        const add = cur[ym].filter(x => was.indexOf(x) < 0 && ok(x)), del = was.filter(x => cur[ym].indexOf(x) < 0 && ok(x));
-        if (!add.length && !del.length) return;
-        const ln = (x, w) => '<div>'+md(x.slice(0,10))+'　'+LBL[x.slice(11)]+'　'+w+'</div>';
-        items.push({k:'dj:'+ym+':'+cur[ym].join(','), t:(+ym.slice(5,7))+'月の自分の当番が変わりました', h:add.map(x => ln(x, 'に入りました')).concat(del.map(x => ln(x, 'から外れました'))).join('')});
+        const L = [];
+        Object.keys(Object.assign({}, was, cur[ym])).sort().forEach(k => { const a = was[k] || '', b = cur[ym][k] || '', ds = k.slice(0,10), t = k.slice(11);
+          if (ds < today || a === b) return;
+          const hd = md(ds)+'　'+LBL[t]+'　';
+          if (b === me && a){ const n = nmOf(a); L.push('<div>'+hd+'に入りました'+(n ? '（'+esc(n)+'さんと交代）' : '')+'</div>'); }   /* 未定の所に入ったのは知らせない */
+          else if (b === me && !a && JW[ds+'|'+(t === 'C' ? 'L' : t)]) L.push('<div>'+hd+'に入りました（前は'+esc(JW[ds+'|'+(t === 'C' ? 'L' : t)])+'さん）</div>');   /* Ver12.164.0：いったん未定になった所でも、前にほかの人が入っていたら知らせる（GASの変更の記録 jwas） */
+          else if (a === me){ const n = b ? nmOf(b) : ''; L.push('<div>'+hd+'から外れました'+(b ? (n ? '（'+esc(n)+'さんと交代）' : '') : (t === 'I' && dayOf0(ds).noI ? '（休みの人がいるので、入力なし）' : '（未定になりました）'))+'</div>'); }
+        });
+        if (L.length) items.push({k:'dj:'+ym+':'+L.join('').length+':'+Object.keys(cur[ym]).filter(k => cur[ym][k] === me).join(','), t:(+ym.slice(5,7))+'月の自分の当番が変わりました', h:L.join('')});
       });
     }
     clerkMineSave();
@@ -4382,7 +4407,7 @@ window.R = {show(t){ tab = t; if (D) render(); }, restart(){ D = null; DM = null
 /* ===== 希望・アンケート ===== */
 (function(){
 
-const APP_VER = '12.162.0';
+const APP_VER = '12.164.0';
 const DOW = ['日','月','火','水','木','金','土'];
 /* 希望は日ごとに2文字：[早出][CS]（'a'＝避けたい、'n'＝入れない、'-'＝なし） */
 const PENS = [['aE','早出を避けたい'],['aC','CSを避けたい'],['nE','早出に入れない'],['nC','CSに入れない']];
