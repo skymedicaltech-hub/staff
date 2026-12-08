@@ -429,7 +429,7 @@
 /* =========================================================
    スカイ スタッフアプリ(入口アプリ)
    ========================================================= */
-const VERSION = 'Ver3.14.0';
+const VERSION = 'Ver3.14.1';
 // GASのアドレスは、同じ場所に置く portal-config.js に書きます(このファイルには書きません)。
 // portal-config.js が無い・空欄のときは、見本データで動きます。
 const GAS_URL = (typeof window.PORTAL_GAS_URL === 'string' && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(window.PORTAL_GAS_URL.trim())) ? window.PORTAL_GAS_URL.trim() : '';
@@ -728,7 +728,8 @@ function renderList(data, note){
    ・部品がない・返事がない・こわれた返事のときは、数字が出ないだけ。
    ・部品を足すときは、下の一覧に1行足す(files は、その部品が数を送ってくるアプリのファイル名)。 */
 const BADGE_PARTS = [
-  { src:'goikenbako-badge.html', files:['renraku.html', 'anketo.html'] }   // ご意見箱(業務連絡・アンケート)
+  { src:'goikenbako-badge.html', files:['renraku.html', 'anketo.html'] },  // ご意見箱(業務連絡・アンケート)
+  { src:'toban-badge.html', files:['toban.html'] }                         // 当番(Ver3.14.1〜。届いた依頼・申請の結果・許可待ちの数。部品は当番のチャットが作る。ないときは数字が出ないだけ)
 ];
 const badgeFrames = [];          // { src, frame }
 const badgeCounts = {};          // ファイル名 → 数(この画面の中だけ)
