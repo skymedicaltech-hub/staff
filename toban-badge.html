@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>当番の数字の部品</title>
+</head>
+<body>
+<script>
+'use strict';
+/* 当番アプリ「数字の部品」 toban-badge.html  Ver12.173.0
+   スタッフアプリ（入口アプリ portal.html）が、同じ置き場所で見えない枠（iframe）として開く。
+   当番アプリの下のタブに出る赤い数字の合計を数えて、親のページへ数字だけを渡す（連携8-4）。
+   ・渡すもの：{type:'staff-badge', from:'toban', v:1, state, counts:{'toban.html':数}}（数は 0〜99）。名前・合言葉・中身は渡さない
+   ・合言葉は、当番アプリがこのスマホに覚えているもの（toban_k・toban_s）を読むだけ。書きかえない
+   ・GASへは、当番表を開くときと同じ問い合わせ（getRoster）を、20秒に1回まで
+   ・「見た」しるし（toban_seen）は当番アプリのものを読むだけ（書かない）。当番アプリで見たら数字も消える
+   ・この部品が覚えるのは toban_bd（数える材料の番号と時刻だけ。名前・合言葉・中身は入れない）
+   ・同じ置き場所のページの枠の中でだけ動く（じかに開いたとき・よその場所の枠では、GASに聞かず、何も送らない）
+   ・記録（console）には何も残さない */
+(function(){
+  const FILE = 'toban.html', BD = 'toban_bd', WAIT = 20000, OLD = 45 * 86400000;
+  /* 守り：同じ置き場所のページの枠の中だけ */
+  let inFrame = false;
+  try { inFrame = window.parent !== window && window.parent.location.origin === location.origin; } catch(e){ inFrame = false; }
+  if (!inFrame) return;
+  const ORG = location.origin;
+  const ls = k => { try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } };
+  const lsJ = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ return null; } };
+  const hash = k => { let h = 5381; k = String(k); for (let i = 0; i < k.length; i++) h = ((h * 33) ^ k.charCodeAt(i)) >>> 0; return String(h); };
+  const strs = (a, n) => (Array.isArray(a) ? a : []).filter(x => typeof x === 'string' && x.length <= 60).slice(0, n);
+  const num = n => { n = Math.floor(Number(n)); return n >= 0 ? Math.min(n, 99) : 0; };
+  function send(state, n){
+    try { window.parent.postMessage({type:'staff-badge', from:'toban', v:1, state:state, counts:{[FILE]:num(n)}}, ORG); } catch(e){}
+  }
+  /* GASの返事から、数える材料（番号と状態の文字だけ）を取り出す。当番アプリの badges() と同じ数え方 */
+  function pick(r){
+    const o = {p:r.practice ? 1 : 0, rq:[], lv:[], ik:[], n:0};
+    const L = r.leave || null;
+    if (r.viewer === true){   /* 院長・アプリ管理者のQR：休み許可（許可待ち）。院長だけ */
+      o.n = (L && L.boss) ? (L.wait || []).length : 0;
+      return o;
+    }
+    const me = r.me && r.me.id; if (!me) return o;
+    const nur = !r.clerk;
+    const lv = L ? (L.mine || []).filter(x => x.state === 'ok' || x.state === 'ng').map(x => 'v:'+x.id+':'+x.state) : [];
+    if (nur){
+      const C = Array.isArray(r.changes) ? r.changes : [];
+      o.rq = C.filter(c => c.from === me && (c.state === 'done' || c.state === 'no' || c.state === 'bad')).map(c => 'c:'+c.id+':'+c.state);
+      /* 届いた交代の依頼（自分あて・だれでもよい「代わり」で自分が入れるもの） */
+      const TY = t => t === 'E' ? 'E' : 'C', KEY = {E:'eId', C:'cId', C2:'c2Id'}, oth = t => t === 'C' ? 'C2' : t === 'C2' ? 'C' : null;
+      const pd = s => { const a = String(s).split('-').map(Number); return new Date(a[0], a[1]-1, a[2]); };
+      const dayOf = ds => { const m = (r.roster || []).find(x => x.ym === String(ds).slice(0,7)); return m && m.data && m.data.days ? m.data.days[ds] : null; };
+      const holder = (ds, t) => { const d = dayOf(ds); return d && KEY[t] && d[KEY[t]] !== undefined ? d[KEY[t]] : null; };
+      const M = r.me, can = t => TY(t) === 'E' ? M.canE : M.canC;
+      const dowOK = (ds, t) => { const G = TY(t) === 'E' ? (M.ngE || M.ng) : (M.ngC || M.ng); return !(Array.isArray(G) && G.indexOf(pd(ds).getDay()) >= 0 && !(Array.isArray(M.ok) && (M.ok.indexOf(ds) >= 0 || M.ok.indexOf(ds+':'+TY(t)) >= 0))); };
+      const open = c => c.kind === 'give' && !c.to && c.from !== me && c.ds >= r.today && can(c.slot) && dowOK(c.ds, c.slot) && !(oth(c.slot) && holder(c.ds, oth(c.slot)) === me);
+      o.ik = C.filter(c => c.state === 'wait' && (c.to === me || open(c))).map(c => 'i:'+c.id);
+      o.lv = lv;
+      /* カレンダーからの申請（自分の返事待ち）は、返事をするまで数える */
+      o.n += (r.creq || []).filter(q => q.state === 'wait' && ((q.from === me && !q.okF) || (q.to === me && !q.okT))).length;
+    } else {
+      o.lv = lv;   /* 事務：休み申請の結果 */
+    }
+    if (L && L.leader) o.n += (L.wait || []).length;   /* リーダー：申請許可（許可待ち） */
+    o.rq = strs(o.rq, 200); o.lv = strs(o.lv, 200); o.ik = strs(o.ik, 200); o.n = num(o.n);
+    return o;
+  }
+  /* 「見た」しるしと合わせて数える（当番アプリの覚え書きは読むだけ） */
+  function count(o){
+    const all = o.rq.concat(o.lv, o.ik);
+    let seen = lsJ(o.p ? 'toban_p_seen' : 'toban_seen');
+    if (!Array.isArray(seen)) seen = o.rq.concat(o.lv);   /* 当番アプリをまだ開いていない：今ある結果は見たことにする（当番アプリと同じ） */
+    return num(o.n + all.filter(k => seen.indexOf(k) < 0).length);
+  }
+  function cacheGet(kh){ const c = lsJ(BD); return c && c.kh === kh && typeof c.at === 'number' && Date.now() - c.at < OLD && c.o && typeof c.o === 'object' ? c : null; }
+  function cachePut(kh, o){ try { localStorage.setItem(BD, JSON.stringify({kh:kh, at:Date.now(), o:o})); } catch(e){} }
+  function cacheDrop(){ try { localStorage.removeItem(BD); } catch(e){} }
+  const shape = o => ({p:o.p ? 1 : 0, rq:strs(o.rq, 200), lv:strs(o.lv, 200), ik:strs(o.ik, 200), n:num(o.n)});
+
+  let busy = false, last = 0;
+  function run(ask){
+    const k = ls('toban_k'), s = ls('toban_s');
+    if (!k || !/^[A-Za-z0-9_-]{10,120}$/.test(s)){ cacheDrop(); send('nokey', 0); return; }
+    const kh = hash(k), c = cacheGet(kh);
+    if (c) send('cache', count(shape(c.o)));
+    if (!ask || busy || Date.now() - last < WAIT) return;
+    busy = true; last = Date.now();
+    let pm = 0; try { pm = localStorage.getItem('toban_pm') === '1' ? 1 : 0; } catch(e){}
+    fetch('https://script.google.com/macros/s/'+s+'/exec', {method:'POST', body:JSON.stringify({fn:'getRoster', args:[k], pm:pm})})
+      .then(r => r.json())
+      .then(r => {
+        busy = false;
+        if (ls('toban_k') !== k) return;   /* 聞いている間に、QRを読み直した */
+        if (!r || r.ok !== true){ cacheDrop(); send('bad', 0); return; }
+        const o = pick(r); cachePut(kh, o); send('ok', count(o));
+      })
+      .catch(() => { busy = false; if (!cacheGet(kh)) send('off', 0); });
+  }
+  /* 数え直し：画面にもどったとき・親から頼まれたとき・当番アプリで見たとき（このときはGASに聞かない） */
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) run(true); });
+  window.addEventListener('pageshow', () => run(true));
+  window.addEventListener('message', e => { if (e.origin === ORG && e.source === window.parent && e.data && e.data.type === 'staff-badge-refresh') run(true); });
+  window.addEventListener('storage', e => { if (!e.key || e.key === 'toban_seen' || e.key === 'toban_p_seen' || e.key === 'toban_k' || e.key === 'toban_s') run(e.key === 'toban_k' || e.key === 'toban_s'); });
+  run(true);
+})();
+</script>
+</body>
+</html>
