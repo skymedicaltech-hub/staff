@@ -126,6 +126,35 @@
   .sheet p{margin:0 0 16px;color:#46535C;font-size:calc(16px*var(--fs,1));white-space:pre-line}
   .sheet button{width:100%;padding:15px;border:none;border-radius:14px;background:var(--sky);color:#fff;font-size:calc(17px*var(--fs,1));font-weight:700}
 
+  /* Ver3.14.0〜 お知らせを書く(院長・アプリ管理者だけ) */
+  .nwedit{display:block;margin:-6px 0 14px auto;padding:6px 12px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.55);color:#12324A;
+          font-size:calc(13.5px*var(--fs,1));font-weight:700;border-radius:0;cursor:pointer}
+  .ne-bg{position:fixed;inset:0;background:rgba(20,35,50,.35);display:none;align-items:flex-end;justify-content:center;z-index:25}
+  .ne-bg.show{display:flex}
+  .ne{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+      font-size:calc(15px*var(--fs,1));color:#22313A;-webkit-overflow-scrolling:touch}
+  .ne h3{margin:0 0 2px;font-size:calc(19px*var(--fs,1))}
+  .ne .nesub{color:#6B7780;font-size:calc(12.5px*var(--fs,1));margin-bottom:12px}
+  .ne .nei{border:1px solid #E1E7EC;padding:10px 12px;margin-bottom:8px;background:#FFFBEA}
+  .ne .nei.past{background:#F3F5F7;color:#7A858D}
+  .ne .nei b{display:block;font-size:calc(15.5px*var(--fs,1));word-break:break-all}
+  .ne .nei small{display:block;color:#6B7780;font-size:calc(12.5px*var(--fs,1));margin-top:3px}
+  .ne .neb{display:flex;gap:8px;margin-top:8px}
+  .ne button{font:inherit;border-radius:10px;padding:10px 14px;border:1px solid #C9D3DA;background:#fff;color:#22313A;cursor:pointer}
+  .ne button.pri{background:var(--sky);border-color:var(--sky);color:#fff;font-weight:700}
+  .ne button.del{color:#B03A2E;border-color:#EBC0B8}
+  .ne .wide{width:100%;margin-top:6px}
+  .ne label{display:block;font-weight:700;margin:12px 0 5px;font-size:calc(14px*var(--fs,1))}
+  .ne input[type=text],.ne input[type=date],.ne select{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:1px solid #C9D3DA;border-radius:8px;background:#fff}
+  .ne .two{display:flex;gap:8px}
+  .ne .seg{display:flex;gap:6px}
+  .ne .seg button{flex:1;padding:9px 4px}
+  .ne .seg button.on{background:#E8F4FB;border-color:var(--sky);color:#0F5E93;font-weight:700}
+  .ne .note{color:#6B7780;font-size:calc(12.5px*var(--fs,1));margin-top:4px}
+  .ne .warn{color:#9A2F1C;font-size:calc(12.5px*var(--fs,1));margin-top:4px}
+  .ne .nefoot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+  .ne .nemsg{background:#FDEDEA;border:1px solid #F3C2B8;color:#9A2F1C;padding:9px 11px;margin-bottom:10px;font-size:calc(14px*var(--fs,1))}
+
   .loading{text-align:center;color:var(--sub);padding:30px 0}
   .err{background:#FDEDEA;border:1px solid #F3C2B8;color:#9A2F1C;border-radius:14px;padding:12px 14px;font-size:calc(15px*var(--fs,1));margin-bottom:12px}
 
@@ -400,7 +429,7 @@
 /* =========================================================
    スカイ スタッフアプリ(入口アプリ)
    ========================================================= */
-const VERSION = 'Ver3.12.0';
+const VERSION = 'Ver3.14.0';
 // GASのアドレスは、同じ場所に置く portal-config.js に書きます(このファイルには書きません)。
 // portal-config.js が無い・空欄のときは、見本データで動きます。
 const GAS_URL = (typeof window.PORTAL_GAS_URL === 'string' && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(window.PORTAL_GAS_URL.trim())) ? window.PORTAL_GAS_URL.trim() : '';
@@ -469,7 +498,7 @@ function getKey(){
 function demoData(key, role){
   const t = new Date(); const md = d => (d.getMonth()+1)+'/'+d.getDate();
   const end = new Date(t); end.setDate(end.getDate()+12);
-  const staff = key === 'boss' ? { name:'見本 院長', role:'院長' } : key ? { name:'見本 花子', role:'看護師' } : null;
+  const staff = key === 'boss' ? { name:'見本 院長', role:'院長', canNews:true } : key ? { name:'見本 花子', role:'看護師' } : null;
   const r = staff ? staff.role : role;
   const all = [
     { id:'toban', name:'当番希望', desc:'早出・CSの希望を入れる・当番表を見る', icon:'📅', color:'#2F7FC1', personal:true, target:'看護師' },
@@ -597,6 +626,8 @@ function renderList(data, note){
   let h = demoBanner(), hasQR = false;
   if (note) h += '<div class="err">' + note + '</div>';
   h += newsHtml(data);
+  // Ver3.14.0〜 院長・アプリ管理者だけ「お知らせを書く」(GASが canNews を返した人だけ。書くときもGASが確かめる)
+  if (data.staff && data.staff.canNews) h += '<button class="nwedit" id="nwEdit">✎ お知らせを書く</button>';
   if (!data.apps || !data.apps.length){
     h += '<div class="empty">いま使えるアプリはありません</div>';
   } else {
@@ -673,6 +704,8 @@ function renderList(data, note){
     const a = (data.apps || []).filter(x => x.id === b.dataset.app)[0];
     if (a) openApp(a);
   }));
+  const ne = $('#nwEdit');
+  if (ne) ne.addEventListener('click', () => neOpen());
   const rq = $('#requr');
   if (rq) rq.addEventListener('click', e => { e.preventDefault();
     if (!confirm('読み取った個人QRを、このスマホから消しますか?\n消したあと、アプリのボタンを押してもう一度読み取ります。')) return;
@@ -813,6 +846,116 @@ function bindDemo(){
 }
 
 /* ---------- おしらせ ---------- */
+/* ---------- Ver3.14.0〜 お知らせを書く・直す・消す(院長・アプリ管理者だけ) ----------
+   登録QRの合言葉でGASに聞く(newsGet・newsSave)。GASが「在籍の院長か、アプリ管理者のチェックがある人」か確かめる。
+   中身はスタッフアプリ管理のお知らせと同じ(文60字・見せる人・出す期間・押したときに開くアプリ)。アプリ・名簿などはさわれない。
+   PCと同時に変えたときは、あとから保存したほうを止めて読み直す(newsRev)。文は必ず esc() を通して出す。 */
+const NE_TARGETS = ['全員', '看護師', '受付事務'], NE_LEN = 60, NE_MAX = 10;
+let NE = null;   // { notices, apps, newsRev, today }
+function neBox(){
+  let bg = document.getElementById('neBg');
+  if (!bg){
+    bg = document.createElement('div'); bg.id = 'neBg'; bg.className = 'ne-bg noprint';
+    bg.innerHTML = '<div class="ne" role="dialog" aria-label="お知らせを書く" id="neBox"></div>';
+    bg.addEventListener('click', e => { if (e.target.id === 'neBg') neClose(); });
+    document.body.appendChild(bg);
+  }
+  return bg;
+}
+function neClose(){ const bg = document.getElementById('neBg'); if (bg) bg.classList.remove('show'); }
+async function nePost(body){
+  const res = await fetch(GAS_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  return await res.json();
+}
+const NE_ERR = { badkey:'この登録は使えなくなっています。', denied:'お知らせを書けるのは、院長とアプリ管理者だけです。', stale:'ほかのスマホかPCでお知らせが変わっていました。最新を読み込み直しました。もう一度直してください。', busy:'混み合っています。少し待ってからもう一度お試しください。' };
+async function neOpen(){
+  neBox().classList.add('show');
+  $('#neBox').innerHTML = '<div class="loading">読み込み中…</div>';
+  if (DEMO){
+    NE = NE || { notices:[{ text:'12月の当番希望を受け付け中です', target:'看護師', from:'', until:'', appId:'toban' }], apps:[{ id:'toban', name:'当番希望' }], newsRev:'0', today:'' };
+    return neList('見本です。ここで変えても保存はされません。');
+  }
+  try {
+    const d = await nePost({ action:'newsGet', k: curKey() });
+    if (!d.ok) throw new Error(NE_ERR[d.error] || 'お知らせを読み込めませんでした。');
+    NE = d; neList();
+  } catch(e){ $('#neBox').innerHTML = '<div class="nemsg">' + esc(e.message || 'つながりませんでした') + '</div><button class="wide" onclick="neClose()">とじる</button>'; }
+}
+function neMD(ymd){ const a = String(ymd || '').split('-'); return a.length === 3 ? Number(a[1]) + '/' + Number(a[2]) : ''; }
+function neList(msg){
+  const L = NE.notices || [];
+  let h = '<h3>お知らせ</h3><div class="nesub">院長・アプリ管理者用。ここで書いたお知らせは、スタッフのスマホに出ます。</div>';
+  if (msg) h += '<div class="nemsg">' + esc(msg) + '</div>';
+  if (!L.length) h += '<div class="nesub">まだお知らせはありません。</div>';
+  L.forEach((n, i) => {
+    const past = n.until && NE.today && n.until < NE.today;
+    const app = n.appId ? (NE.apps || []).filter(a => a.id === n.appId)[0] : null;
+    const per = (n.from || n.until) ? (n.from ? neMD(n.from) : '') + '〜' + (n.until ? neMD(n.until) : '') : 'ずっと';
+    h += '<div class="nei' + (past ? ' past' : '') + '"><b>' + esc(n.text) + '</b><small>' + esc(n.target || '全員') + ' ・ ' + esc(per) + (past ? '(終わり)' : '')
+       + (app ? ' ・ 押すと「' + esc(app.name) + '」' : '') + '</small>'
+       + '<div class="neb"><button data-ned="' + i + '">直す</button><button class="del" data-nex="' + i + '">消す</button></div></div>';
+  });
+  h += (L.length < NE_MAX ? '<button class="pri wide" id="neNew">＋ 新しく書く</button>' : '<div class="nesub">お知らせは' + NE_MAX + '件までです。古いものを消してから書いてください。</div>')
+     + '<button class="wide" id="neCls">とじる</button>';
+  $('#neBox').innerHTML = h;
+  $('#neCls').addEventListener('click', neClose);
+  const nw = $('#neNew'); if (nw) nw.addEventListener('click', () => neForm(-1));
+  document.querySelectorAll('#neBox [data-ned]').forEach(b => b.addEventListener('click', () => neForm(+b.dataset.ned)));
+  document.querySelectorAll('#neBox [data-nex]').forEach(b => b.addEventListener('click', () => {
+    const n = NE.notices[+b.dataset.nex];
+    if (!confirm('このお知らせを消しますか?\n「' + n.text + '」')) return;
+    const L2 = NE.notices.slice(); L2.splice(+b.dataset.nex, 1); neSave(L2, '消しました');
+  }));
+}
+function neForm(idx){
+  const n = idx < 0 ? { text:'', target:'全員', from:'', until:'', appId:'' } : JSON.parse(JSON.stringify(NE.notices[idx]));
+  const h = '<h3>' + (idx < 0 ? 'お知らせを書く' : 'お知らせを直す') + '</h3>'
+    + '<label>お知らせの文(' + NE_LEN + '字まで)</label><input type="text" id="neT" maxlength="' + NE_LEN + '" value="' + esc(n.text) + '" placeholder="例:12月の当番希望を受け付け中です">'
+    + '<div class="warn">患者さんの名前・合言葉・パスワードは書かないでください。</div>'
+    + '<label>見せる人</label><div class="seg" id="neG">' + NE_TARGETS.map(t => '<button type="button" data-v="' + t + '" class="' + (n.target === t ? 'on' : '') + '">' + t + '</button>').join('') + '</div>'
+    + '<div class="note">院長のスマホには、どれを選んでも出ます。</div>'
+    + '<label>出す期間(空欄ならずっと)</label><div class="two"><input type="date" id="neF" value="' + esc(n.from || '') + '"><input type="date" id="neU" value="' + esc(n.until || '') + '"></div>'
+    + '<div class="note">左:この日から / 右:この日まで(過ぎると自動で消えます)</div>'
+    + '<label>押したときに開くアプリ</label><select id="neA"><option value="">なし(文を出すだけ)</option>'
+    +   (NE.apps || []).map(a => '<option value="' + esc(a.id) + '"' + (n.appId === a.id ? ' selected' : '') + '>' + esc(a.name) + '</option>').join('') + '</select>'
+    + '<div class="nefoot"><button type="button" id="neBack">やめる</button><button type="button" class="pri" id="neOk">保存</button></div>';
+  $('#neBox').innerHTML = h; $('#neBox').scrollTop = 0;
+  document.querySelectorAll('#neG button').forEach(b => b.addEventListener('click', () => {
+    n.target = b.dataset.v; document.querySelectorAll('#neG button').forEach(x => x.classList.toggle('on', x === b)); }));
+  $('#neBack').addEventListener('click', () => neList());
+  $('#neOk').addEventListener('click', () => {
+    n.text = $('#neT').value.trim().slice(0, NE_LEN); n.from = $('#neF').value; n.until = $('#neU').value; n.appId = $('#neA').value;
+    if (!n.text) return alert('お知らせの文を書いてください。');
+    if (n.from && n.until && n.from > n.until) return alert('出す期間の左(から)が、右(まで)より後になっています。');
+    const L2 = NE.notices.slice();
+    if (idx < 0) L2.push(n); else L2[idx] = n;
+    neSave(L2, '保存しました');
+  });
+}
+async function neSave(list, okMsg){
+  if (DEMO){ NE.notices = list; neList('見本なので保存はされません(' + okMsg + ')'); return; }
+  $('#neBox').innerHTML = '<div class="loading">保存しています…</div>';
+  try {
+    const d = await nePost({ action:'newsSave', k: curKey(), newsRev: NE.newsRev,
+      notices: list.map(n => ({ text:n.text, target:n.target, from:n.from || '', until:n.until || '', appId:n.appId || '' })) });
+    if (!d.ok && d.error === 'stale'){
+      const g = await nePost({ action:'newsGet', k: curKey() });
+      if (g.ok) NE = g;
+      return neList(NE_ERR.stale);
+    }
+    if (!d.ok) throw new Error(NE_ERR[d.error] || '保存できませんでした。');
+    NE = d; neList(); toastMsg(okMsg);
+    start(false);   // 一覧のお知らせも新しくする
+  } catch(e){ neList((e && e.message) || '保存できませんでした。'); }
+}
+function toastMsg(t){
+  let el = document.getElementById('neToast');
+  if (!el){ el = document.createElement('div'); el.id = 'neToast';
+    el.style.cssText = 'position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,35,50,.88);color:#fff;padding:10px 18px;font-size:15px;z-index:30;display:none';
+    document.body.appendChild(el); }
+  el.textContent = t; el.style.display = 'block'; clearTimeout(el._t); el._t = setTimeout(() => { el.style.display = 'none'; }, 1800);
+}
+
 function showSheet(t, x){
   $('#sheetTitle').textContent = t; $('#sheetText').textContent = x;
   $('#sheetBg').classList.add('show');
