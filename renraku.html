@@ -169,6 +169,7 @@ html[data-fs="xl"]{--fs:1.6}
 /* いちばん下の小さい「ぁあ」の印（Ver1.12.1〜。入口アプリ Ver3.5.3 と同じ形）。版数の文字は動かさない */
 .svrow{margin:10px 14px -2px;text-align:right}
 .svrow button{border:1.5px solid #BFD3E2;background:#fff;color:#27475F;border-radius:999px;padding:7px 14px;font-size:calc(12.5px*var(--fs,1));font-weight:700}
+.mnew{margin:0 14px -6px}
 /* 「← スタッフアプリ」（Ver1.14.0〜。入口アプリ Ver3.8.0 の依頼）：ホーム画面のアプリとして開いていて、前の画面があるときだけ出す */
 #bk{padding:calc(7px + env(safe-area-inset-top,0px)) 16px 5px}
 #bk[hidden]{display:none}
@@ -192,7 +193,7 @@ html[data-fs="xl"]{--fs:1.6}
 </style>
 </head>
 <body>
-<!-- スタッフ用「ご意見箱」スマホアプリ Ver1.14.0。GitHub Pages に goikenbako.html として置きます。合言葉・名前はこのファイルに入っていません -->
+<!-- スタッフ用「ご意見箱」スマホアプリ Ver1.18.0。GitHub Pages に goikenbako.html として置きます。合言葉・名前はこのファイルに入っていません -->
 <div id="demoBar" style="display:none"></div>
 <div id="bk" hidden><button id="bkPortal">← スタッフアプリ</button></div>
 <div id="app"><div class="msg">読み込んでいます…</div></div>
@@ -201,7 +202,7 @@ html[data-fs="xl"]{--fs:1.6}
 <nav id="nav" style="display:none"></nav>
 <script>
 'use strict';
-const APP_VER = '1.14.0';
+const APP_VER = '1.18.0';
 const PREVIEW = false;
 /* このファイルの役（Ver1.8.0〜）。同じ中身から3つのファイルを作る。
    'box'＝ご意見箱（goikenbako.html：投書を見る・書く）　'poll'＝アンケート（anketo.html：アンケートに答える）
@@ -393,7 +394,7 @@ function demoBackend(){
  *  ・アンケートでは、スマホが作ったランダムな番号（アンケートごとに別）と、名前つきのときだけ本人が書いた名前を保存する
  *  ・決めた項目だけを保存する。1件の長さ・1日に受け付ける数に上限がある
  */
-const VER = '1.9.0';
+const VER = '1.18.0';
 const SH = {posts:'投書', polls:'アンケート', ans:'アンケートの回答', memos:'業務連絡'};
 const HEAD = {
   posts: ['番号','書いた日','種類','本文','みんなの意見も聞いてほしい','公開','院長の返事','しるし','同じ意見の数','公開した日'],
@@ -514,7 +515,31 @@ function role_(b){
   if (d && k === d) return 'dr';
   if (as && k === as) return 'as';   /* アプリ管理者。できることは院長のQRと同じ */
   if (s && k === s) return 'staff';
+  const sn = gp_('STAFF_NEXT');
+  if (sn && k === sn) return 'staff';   /* 次のスタッフ共通のQR（切り替える日の前から使える） */
   return '';
+}
+
+/* ---------- スタッフ共通のQRを日づけで切り替える（Ver1.17.0。院長の依頼 2026-12-06：退職する人が使えるのは切り替える日の前の日まで） ----------
+   STAFF_NEXT＝次の合言葉、STAFF_SWITCH＝切り替える日（yyyy-MM-dd。日本の時刻）。
+   切り替える日の前の日までは、今の合言葉と次の合言葉の両方が使える。その日になったら、次の合言葉を STAFF_KEY にして、前の合言葉は使えなくなる */
+function staffRoll_(){
+  const n = gp_('STAFF_NEXT'), d = gp_('STAFF_SWITCH');
+  if (n && d && today_() >= d){ sp_('STAFF_KEY', n); sp_('STAFF_NEXT', ''); sp_('STAFF_SWITCH', ''); }
+}
+function staffNext_(b){
+  if (b.cancel === true){ sp_('STAFF_NEXT', ''); sp_('STAFF_SWITCH', ''); return keys_(); }
+  const d = String(b.date || ''), t = today_();
+  const lim = Utilities.formatDate(new Date(Date.now() + 366 * 864e5), 'Asia/Tokyo', 'yyyy-MM-dd');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d <= t || d > lim) return {ok:false, error:'切り替える日は、明日から1年先までの日にしてください。'};
+  let n = gp_('STAFF_NEXT') || '';
+  if (b.next !== undefined){
+    n = String(b.next);
+    if (!okKey_(n, 16) || [gp_('STAFF_KEY'), gp_('DR_KEY'), gp_('AS_KEY')].indexOf(n) >= 0) return {ok:false, error:'合言葉の形がちがいます。'};
+  }
+  if (!n) return {ok:false, error:'次のQRコードがありません。'};
+  sp_('STAFF_NEXT', n); sp_('STAFF_SWITCH', d);
+  return keys_();
 }
 
 /* ---------- 「みんなの意見を聞く」機能のスイッチ（Ver1.1.2） ----------
@@ -841,14 +866,14 @@ function setup_(b){
   return {ok:true, ver:VER, first:first};
 }
 function keys_(){
-  return {ok:true, staffKey:gp_('STAFF_KEY') || '', drKey:gp_('DR_KEY') || '', asKey:gp_('AS_KEY') || '', admin2:!!gp_('ADMIN2')};
+  return {ok:true, staffKey:gp_('STAFF_KEY') || '', drKey:gp_('DR_KEY') || '', asKey:gp_('AS_KEY') || '', admin2:!!gp_('ADMIN2'), staffNext:gp_('STAFF_NEXT') || '', staffSwitch:gp_('STAFF_SWITCH') || ''};
 }
 /* QRを作り直す（前のQRは使えなくなる） */
 function setKeys_(b){
   const names = {staffKey:'STAFF_KEY', drKey:'DR_KEY', asKey:'AS_KEY'}, next = {};
   Object.keys(names).forEach(n => { next[n] = b[n] !== undefined ? String(b[n]) : (gp_(names[n]) || ''); });
   for (const n in names){ if (b[n] !== undefined && !okKey_(b[n], 16)) return {ok:false, error:'合言葉の形がちがいます。'}; }
-  const used = Object.keys(next).map(n => next[n]).filter(Boolean);
+  const used = Object.keys(next).map(n => next[n]).concat([gp_('STAFF_NEXT') || '']).filter(Boolean);   /* 次のスタッフ共通の合言葉とも別にする */
   if (used.some((v, i) => used.indexOf(v) !== i)) return {ok:false, error:'合言葉の形がちがいます。'};   /* 3つの合言葉は、かならず別々にする */
   for (const n in names){ if (b[n] !== undefined) sp_(names[n], next[n]); }
   return keys_();
@@ -866,6 +891,7 @@ function setAdmin2_(b){
 function handle_(b){
   PROPS_ = null; RC_ = {}; FRESH_ = false;
   b = (b && typeof b === 'object') ? b : {};
+  staffRoll_();   /* 切り替える日になっていたら、スタッフ共通のQRを次のものにする */
   const a = String(b.a || '');
   if (a === 'setup') return setup_(b);
   let role = role_(b);
@@ -880,9 +906,10 @@ function handle_(b){
   if (a === 'del') return role !== 'staff' ? del_(b) : {ok:false, error:NO_ROLE};
   if (a === 'keys') return role === 'admin' ? keys_() : {ok:false, error:NO_ROLE};
   if (a === 'setKeys') return role === 'admin' ? setKeys_(b) : {ok:false, error:NO_ROLE};
+  if (a === 'staffNext') return role === 'admin' ? staffNext_(b) : {ok:false, error:NO_ROLE};
   if (a === 'setAdmin2') return who === 'admin' ? setAdmin2_(b) : {ok:false, error:NO_ROLE};
-  if (a === 'memoSave') return role === 'admin' ? memoSave_(b) : {ok:false, error:NO_ROLE};
-  if (a === 'memoDel') return role === 'admin' ? memoDel_(b) : {ok:false, error:NO_ROLE};
+  if (a === 'memoSave') return role !== 'staff' ? memoSave_(b) : {ok:false, error:NO_ROLE};   /* 院長・アプリ管理者のスマホからも書ける（Ver1.18.0〜） */
+  if (a === 'memoDel') return role !== 'staff' ? memoDel_(b) : {ok:false, error:NO_ROLE};
   if (a === 'setOpt') return role === 'admin' ? setOpt_(b) : {ok:false, error:NO_ROLE};
   if (a === 'vote') return role === 'staff' ? vote_(b) : {ok:false, error:'アンケートは、スタッフ用のQRコードで開いて答えてください。'};
   if (a === 'pollNew') return role === 'admin' ? pollNew_(b) : {ok:false, error:NO_ROLE};
@@ -1176,11 +1203,15 @@ function renderCore(){
     if ($('wWant')) $('wWant').onchange = e => { draft.want = e.target.checked; };
     $('wGo').onclick = confirmSend;
   } else if (tab === 'memo'){
+    const dr = ROLE === 'dr' && !DEMO;   /* 院長・アプリ管理者のスマホは、書く・直す・消すができる（Ver1.18.0〜） */
     const body = MEMOS.length ? MEMOS.map(m => '<div class="card">'
         + '<div class="chips">'+(m.imp ? '<span class="chip new">大事</span>' : '')+(msNew[m.id] ? '<span class="chip s-do">新しい</span>' : '')+'<span class="dt num">'+esc(md(m.d))+'</span></div>'
-        + '<div class="tx pq">'+esc(m.title)+'</div><div class="tx">'+esc(m.text)+'</div></div>').join('')
+        + '<div class="tx pq">'+esc(m.title)+'</div><div class="tx">'+esc(m.text)+'</div>'
+        + (dr ? '<div class="foot"><span></span><button class="act" data-me="'+esc(m.id)+'">直す・消す</button></div>' : '')+'</div>').join('')
       : '<div class="empty">'+(!loaded ? '読み込んでいます…' : '業務連絡は、いまはありません。')+'</div>';
-    app.innerHTML = head(ROLE === 'staff' ? '院長からの連絡です' : '書く・直す・消すは、PCのご意見箱管理で')+'<div class="list">'+body+'</div>'+foot();
+    app.innerHTML = head(ROLE === 'staff' ? '院長からの連絡です' : DEMO ? '書く・直す・消すは、PCのご意見箱管理で' : 'スタッフ全員に出ます。出した日から3か月で消えます')
+      + (dr ? '<div class="mnew"><button class="go" id="memoNew">＋ 業務連絡を書く</button></div>' : '')
+      + '<div class="list">'+body+'</div>'+foot();
   } else if (tab === 'poll'){
     const body = POLLS.length ? POLLS.map(p => ROLE === 'staff' ? pollStaff(p) : pollDr(p)).join('')
       : '<div class="empty">'+(!loaded ? '読み込んでいます…' : 'アンケートは、いまはありません。')+'</div>';
@@ -1263,6 +1294,63 @@ function confirmSend(){
   };
 }
 
+/* ===== 業務連絡を書く・直す・消す（院長・アプリ管理者のスマホ。Ver1.18.0〜。院長の希望 2026-12-08。PCのご意見箱管理と同じ） ===== */
+const MAXMT = 60, MAXM = 600;   /* GASの MAX_MTITLE・MAX_MTEXT と同じ */
+let mBusy = false;
+function openMemo(m){
+  const e = {imp:!!(m && m.imp)};
+  sheetOpen('<div class="sh-h">'+(m ? '業務連絡を直す' : '業務連絡を書く')+'</div>'
+    + '<div class="caution">患者さんの名前・ID・検査の予定は書かないでください<small>書いた文は、Google（院外）に置かれます。患者さんのことは、口頭か、院内の内視鏡カレンダーで伝えてください。</small></div>'
+    + '<div class="lb">題（'+MAXMT+'字まで）</div><input class="pname" type="text" id="mTitle" autocomplete="off" placeholder="例：年末の診療日について" style="margin-top:0">'
+    + '<div class="lb">本文（'+MAXM+'字まで）</div><textarea id="mText" rows="7"></textarea><div class="cnt" id="mCnt"></div>'
+    + '<div class="lb">大事な連絡（いちばん上に出て、「大事」のしるしが付きます）</div><div class="seg n2" id="mImp"><button data-v="0">ふつう</button><button data-v="1">大事</button></div>'
+    + '<p class="note">スタッフ全員（と院長・アプリ管理者）の「業務連絡」に出ます。読んだかどうかの確認はありません。'+(m ? '直しても、出した日は変わりません。' : '')+'</p>'
+    + '<button class="go" id="mGo">'+(m ? '直した内容で出す' : 'この業務連絡を出す')+'</button><button class="b-x" id="mNo">やめる</button>'
+    + (m ? '<button class="del" id="mDel">この業務連絡を消す</button>' : ''));
+  const ti = $('mTitle'), ta = $('mText'); ti.value = m ? m.title : ''; ta.value = m ? m.text : '';
+  const paint = () => { $('mImp').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.v === '1') === e.imp)); const n = len(ta.value); $('mCnt').textContent = n+' / '+MAXM+'字'; $('mCnt').classList.toggle('over', n > MAXM); };
+  $('mImp').onclick = ev => { const b = ev.target.closest('button'); if (b){ e.imp = b.dataset.v === '1'; paint(); } };
+  ta.oninput = paint; paint();
+  $('mNo').onclick = sheetClose;
+  $('mGo').onclick = async () => {
+    if (mBusy) return;
+    const title = ti.value.trim(), text = ta.value.trim();
+    if (!title) return toast('題を書いてください');
+    if (len(title) > MAXMT) return toast('題が長すぎます（'+MAXMT+'字まで）');
+    if (!text) return toast('本文を書いてください');
+    if (len(text) > MAXM) return toast('本文が長すぎます（'+MAXM+'字まで）');
+    mBusy = true; $('mGo').disabled = true; $('mGo').textContent = '出しています…';   /* 2回出されないようにする */
+    const body = {a:'memoSave', title:title, text:text, imp:e.imp}; if (m) body.id = m.id;
+    let r = null;
+    try { r = await call(body); } catch(err){}
+    mBusy = false;
+    if (!r || !r.ok){
+      if ($('mGo')){ $('mGo').disabled = false; $('mGo').textContent = m ? '直した内容で出す' : 'この業務連絡を出す'; }
+      if (r && r.bad){ sheetClose(); toast(r.error || 'このQRコードは使えません'); return; }
+      toast((r && r.error) || 'つながりませんでした。書いた文はそのままです。もう一度押してください');
+      if (r && r.gone){ sheetClose(); load(); }
+      return;
+    }
+    sheetClose(); toast(m ? '直しました' : '業務連絡を出しました'); load();
+  };
+  if (m) $('mDel').onclick = () => {
+    sheetOpen('<div class="sh-h">この業務連絡を消しますか？</div>'
+      + '<div class="quote"><div class="tx pq">'+esc(m.title)+'</div><div class="tx">'+esc(m.text)+'</div></div>'
+      + '<p class="note">消すと、元に戻せません。スタッフのスマホからも消えます。</p>'
+      + '<button class="go red" id="mDelGo">消す</button><button class="b-x" id="mDelNo">やめる</button>');
+    $('mDelNo').onclick = sheetClose;
+    $('mDelGo').onclick = async () => {
+      if (mBusy) return;
+      mBusy = true; $('mDelGo').disabled = true; $('mDelGo').textContent = '消しています…';
+      let r = null;
+      try { r = await call({a:'memoDel', id:m.id}); } catch(err){}
+      mBusy = false;
+      if (!r || !r.ok){ if ($('mDelGo')){ $('mDelGo').disabled = false; $('mDelGo').textContent = '消す'; } toast((r && r.error) || 'つながりませんでした。もう一度押してください'); return; }
+      sheetClose(); toast('消しました'); load();
+    };
+  };
+}
+
 /* ===== アンケートに答える・答え直す ===== */
 async function vote(pid, btn){
   const p = POLLS.find(x => x.id === pid); if (!p || !p.open || voteBusy) return;
@@ -1319,6 +1407,8 @@ document.addEventListener('click', e => {
     else if (p.multi){ const s2 = s.filter(x => x >= 0), a2 = s2.indexOf(i); if (a2 >= 0) s2.splice(a2, 1); else s2.push(i); sel[p.id] = s2; } else sel[p.id] = [i];
     return render();
   }
+  if (t.id === 'memoNew' && ROLE === 'dr' && !SV && !DEMO) return openMemo(null);
+  if (t.dataset.me && ROLE === 'dr' && !SV && !DEMO){ const m = MEMOS.find(x => x.id === t.dataset.me); if (m) openMemo(m); return; }
   if (t.dataset.edit && ROLE === 'dr'){
     const p = POSTS.find(x => x.id === t.dataset.edit); if (!p) return;
     openEdit(p, MAXR, call, np => {
@@ -1327,7 +1417,7 @@ document.addEventListener('click', e => {
     });
   }
 });
-$('bg').onclick = () => { if (!busy && !edBusy) sheetClose(); };
+$('bg').onclick = () => { if (!busy && !edBusy && !mBusy) sheetClose(); };
 document.addEventListener('input', e => { const t = e.target; if (t && t.dataset && t.dataset.pn) nm[t.dataset.pn] = t.value; });
 
 /* ===== QRコードなしで開いたとき・見本（プレビュー） ===== */
