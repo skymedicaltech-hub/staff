@@ -1136,7 +1136,7 @@ html.zoomed #rWrap{touch-action:auto}
 #rWrap .wishst .wsw b{flex:none;min-width:5.6em;font-weight:700}
 
 /* 右上の版数 */
-#rWrap .hello::after,#wWrap .hello::after{content:"Ver 12.177.0";position:absolute;top:6px;right:20px;font-family:"Outfit",sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;color:#538AAE;pointer-events:none}
+#rWrap .hello::after,#wWrap .hello::after{content:"Ver 12.178.0";position:absolute;top:6px;right:20px;font-family:"Outfit",sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;color:#538AAE;pointer-events:none}
 /* Ver12.118.0：練習モードの帯（いちばん上。押せない） */
 #pmBar{position:fixed;top:0;left:0;right:0;z-index:2000;background:#E67E22;color:#fff;font-size:12px;font-weight:700;line-height:16px;text-align:center;padding:3px 6px;pointer-events:none;letter-spacing:.02em}
 html.pm body{padding-top:22px}
@@ -1199,7 +1199,7 @@ html[data-fs] #rWrap .month .arrows{flex:none}
 </style>
 </head>
 <body>
-<!-- 看護師当番 スマホアプリ「当番」 Ver12.177.0（当番表・申し込み・希望・アンケート）。GitHub Pages に toban.html として置きます -->
+<!-- 看護師当番 スマホアプリ「当番」 Ver12.178.0（当番表・申し込み・希望・アンケート）。GitHub Pages に toban.html として置きます -->
 <div id="rWrap"><div id="rApp"><div class="msg">読み込んでいます…</div></div><div class="sheet-bg" id="sheetBg"></div><div class="sheet" id="sheet"></div><div class="confirm" id="confirm"></div></div>
 <div id="wWrap" style="display:none"><div id="wApp"><div class="msg">読み込んでいます…</div></div></div>
 <div id="regBar" style="display:none"><button onclick="regPortal()">スタッフアプリ（入口アプリ）に登録する</button><br>スマホのカメラでQRコードを読んだ人用です。<br>押したあと、スタッフアプリで「QRコードを読んでください」と出るときは、<br>スタッフアプリを開き、その中のカメラでQRカードを読み取ってください<br><a href="#" onclick="regDone();return false">スタッフアプリから開けるようになった人は、ここを押すとこのボタンが消えます</a><br>（このボタンは、QRコードをはじめて読んでから10分たつと出なくなります）</div>
@@ -1240,7 +1240,7 @@ const ContentService={MimeType:{JSON:1}, createTextOutput(s){ return {setMimeTyp
  * スプレッドシートの「拡張機能 → Apps Script」に貼り付けて使います。
  * ファイルはこのコード（コード.gs）だけです。看護師さんのスマホアプリ「当番」は GitHub Pages（toban.html）に置き、ここを呼びます。
  */
-const VER = '12.174.0';
+const VER = '12.178.0';
 const SH = {nurses:'看護師', wishes:'希望', months:'受付', roster:'当番表', survey:'アンケート', changes:'当番の変更', jchg:'事務の当番の変更', frames:'カレンダーの枠', duty:'カレンダー用当番表', calstaff:'カレンダーの担当者', clerks:'事務', jroster:'事務の当番表', leave:'休み', calreq:'カレンダーからの申請'};
 const HEAD = {
   nurses: ['id','名前','合言葉','有効','早出','CS','入れない曜日（早出）','特別に入れる日','入れない曜日（CS）','リーダー（休みの許可）'],
@@ -1838,6 +1838,7 @@ function admin_(b){
     if (b.action === 'leaveGet') return {ok:true, list:leaveList_(true, '', true), people:leavePeople_()};
     if (b.action === 'leaveDecide'){ const r = leaveDecide_({boss:true, name:'院長'}, b.id, b.yes === true); return r.ok ? {ok:true, list:leaveList_(true, '', true)} : r; }
     if (b.action === 'leaveSet'){ const r = leaveSet_(b.leave, 'pc'); return r.ok ? {ok:true, list:leaveList_(true, '', true)} : r; }
+    if (b.action === 'leaveSetMany'){ const r = leaveSetMany_(b.leaves, 'pc'); r.list = leaveList_(true, '', true); return r; }   /* Ver12.178.0 */
     if (b.action === 'leaveDel'){ const r = leaveDel_(b.id); return r.ok ? {ok:true, list:leaveList_(true, '', true)} : r; }
     if (b.action === 'clerkSet'){ const o = {}, n = jSet_(b.cells, o, 'pc'); return {ok:true, n:n, off:o.off || 0, leave:o.leave || 0}; }   /* 事務の当番（PCで入れる） */
     if (b.action === 'roster'){
@@ -2724,19 +2725,32 @@ function leaveDecide(k, id, yes){
   return getRoster_(k);
 }
 /* 院長が入れる（締め切りなし。すぐ受理）。o：{grp, pid, ds, part, type} */
-function leaveSet_(o, src){
+/* Ver12.178.0：休みを入れる中身（list に足すだけ。保存は呼ぶ側）。だめなときは理由の文、よければ '' を返す */
+function leaveSetOn_(list, o, src, t){
   o = o || {};
   const grp = o.grp === 'j' ? 'j' : o.grp === 'n' ? 'n' : '', ds = String(o.ds || ''), part = String(o.part || ''), type = String(o.type || '');
-  if (!grp || !dsOk_(ds) || LV_PARTS.indexOf(part) < 0 || !LV_TYPE[type]) return {ok:false, error:'人・日にち・時間・理由を選んでください。'};
+  if (!grp || !dsOk_(ds) || LV_PARTS.indexOf(part) < 0 || !LV_TYPE[type]) return '人・日にち・時間・理由を選んでください。';
   const td = today_();
-  if (ds < dsAdd_(td, -62) || ds > dsAdd_(td, 200)) return {ok:false, error:'入れられるのは、2か月前から半年先までです。'};
+  if (ds < dsAdd_(td, -62) || ds > dsAdd_(td, 200)) return '入れられるのは、2か月前から半年先までです。';
   const p = leaveMen_()[grp+':'+String(o.pid || '')];
-  if (!p || !p.active) return {ok:false, error:'その人が見つかりません。'};
-  const list = read_('leave').map(leaveObj_), t = now_();
+  if (!p || !p.active) return 'その人が見つかりません。';
   list.forEach(x => { if (x.grp === grp && x.pid === p.id && x.ds === ds && (x.state === 'wait' || x.state === 'ok')){ x.state = 'del'; x.decAt = t; } });   /* 同じ日の前の分は置きかえる */
   list.push({id:leaveId_(), grp:grp, pid:p.id, name:p.name, ds:ds, part:part, type:type, state:'ok', at:t, by:'院長', decAt:t, src:src, cm:lvCm_(part, o.cm, grp), nk:lvNk_(grp, part, o.nk)});
+  return '';
+}
+function leaveSet_(o, src){
+  const list = read_('leave').map(leaveObj_), e = leaveSetOn_(list, o, src, now_());
+  if (e) return {ok:false, error:e};
   leaveSave_(list);
   return {ok:true};
+}
+/* Ver12.178.0：休みを何件かまとめて入れる（当番管理の「登録」。1件ずつ呼ぶと、件数の分だけ時間がかかったため）。
+   シートは1回だけ読んで1回だけ書く。入れられなかった分は errors に（ほかの分は入る）。60件まで */
+function leaveSetMany_(arr, src){
+  const L = (Array.isArray(arr) ? arr : []).slice(0, 60), list = read_('leave').map(leaveObj_), t = now_(), done = [], errors = [];
+  L.forEach((o, i) => { const e = leaveSetOn_(list, o, src, t); if (e) errors.push({i:i, error:e}); else done.push(i); });
+  if (done.length) leaveSave_(list);
+  return {ok:true, done:done, errors:errors};
 }
 function leaveDel_(id){
   const list = read_('leave').map(leaveObj_), o = list.find(x => x.id === String(id || ''));
@@ -2880,7 +2894,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && Da
 /* ===== Ver12.141.0：アプリを自動で新しい版にする（院長が決めた）。
    開いたとき・アプリにもどったとき（1時間に1回まで）と、開いたままなら3時間ごとに、同じ置き場所（GitHub Pages）の toban.html の版数をたしかめる。
    版数がちがえば、入力中・窓を開いている間は待ってから読み直す。GASには何も送らない。合言葉などは送らない */
-const UPD_VER = '12.177.0'; let updLast = 0;
+const UPD_VER = '12.178.0'; let updLast = 0;
 function updBusy(){ const a = document.activeElement; return !!(document.querySelector('#sheet.show, #confirm.show, #ntf, #dayPop.show') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))); }
 function updCheck(force){
   if (DEMO || location.protocol !== 'https:' || document.hidden) return;
@@ -3237,7 +3251,7 @@ demoBar(); regBar(); pmBar();
 /* ===== 当番表・申し込み ===== */
 (function(){
 
-const APP_VER = '12.177.0';
+const APP_VER = '12.178.0';
 const DOW = ['日','月','火','水','木','金','土'];
 let SL = ['E','C','C2'];   /* Ver12.158.0：事務の当番表を見ているときは ['E','I','C']（早出・入力・会計） */
 const KEYS = {E:['eId','early'], C:['cId','cs'], C2:['c2Id','cs2'], I:['iId','input']};
@@ -4454,7 +4468,7 @@ window.R = {show(t){ tab = t; if (D) render(); }, restart(){ D = null; DM = null
 /* ===== 希望・アンケート ===== */
 (function(){
 
-const APP_VER = '12.177.0';
+const APP_VER = '12.178.0';
 const DOW = ['日','月','火','水','木','金','土'];
 /* 希望は日ごとに2文字：[早出][CS]（'a'＝避けたい、'n'＝入れない、'-'＝なし） */
 const PENS = [['aE','早出を避けたい'],['aC','CSを避けたい'],['nE','早出に入れない'],['nC','CSに入れない']];
