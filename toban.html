@@ -353,6 +353,15 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 #wWrap .pens .pn.on{background:var(--no-s);color:var(--no)}
 #wWrap .tip{font-size:calc(12px*var(--fs,1));color:var(--sub);text-align:center;margin:9px 0 0}
 #wWrap .tip b{color:var(--ink);font-family:"Outfit",sans-serif;font-size:calc(14px*var(--fs,1));font-weight:600}
+#wWrap .tipRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 2px 0}
+#wWrap .tipRow .tip{margin:0;text-align:left}
+#wWrap .nowish{border:1.5px solid #9DB4C6;background:#fff;color:#214B68;border-radius:999px;padding:7px 14px;font-size:calc(13px*var(--fs,1));font-weight:700}
+#wWrap .nowish:disabled{opacity:.5}
+#wWrap .nowish.on{border-color:#4C7590;background:#4C7590;color:#fff}
+#wWrap .cal.nw .d:not(.off):not(.blank){background:#E4E7EA !important;border-color:#D3D8DC !important;color:#A0A8AF !important;box-shadow:none !important}
+#wWrap .cal.nw .d .n{color:#A0A8AF !important}
+#wWrap .cal.nw .d .b,#wWrap .cal.nw .d .ks{opacity:.25}
+#wWrap .pens.nw{opacity:.35}
 #wWrap .send{width:100%;margin-top:10px;border:none;border-radius:14px;background:var(--sky);color:#fff;padding:15px;font-size:calc(16px*var(--fs,1));font-weight:700;letter-spacing:.08em;
   box-shadow:0 6px 16px rgba(60,125,196,.28);transition:background .15s,box-shadow .15s}
 #wWrap .send:active{background:var(--sky-d)}
@@ -1120,8 +1129,14 @@ html.zoomed #rWrap{touch-action:auto}
 /* ---- Ver12.171.0：月のカレンダーの今日の青い枠は、ますの線そのものを青く太く（前は内側の影で、名前の色の後ろにかくれた。院長の指摘）。ますの大きさは同じ ---- */
 #rWrap .acal .ac.today:not(.blank){box-shadow:none;border:2px solid var(--sky);padding:2px 0 1px}
 
+/* ---- Ver12.174.0：院長・アプリ管理者の「受付のようす」に、だれが送ったか（まだ・希望あり・希望なし） ---- */
+#rWrap .wishst .wsw i{font-style:normal;white-space:nowrap}
+#rWrap .wishst .wswho{margin:2px 0 6px 2px;padding-left:8px;border-left:2px solid #C9DCE9}
+#rWrap .wishst .wsw{display:flex;gap:8px;align-items:baseline}
+#rWrap .wishst .wsw b{flex:none;min-width:5.6em;font-weight:700}
+
 /* 右上の版数 */
-#rWrap .hello::after,#wWrap .hello::after{content:"Ver 12.171.0";position:absolute;top:6px;right:20px;font-family:"Outfit",sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;color:#538AAE;pointer-events:none}
+#rWrap .hello::after,#wWrap .hello::after{content:"Ver 12.177.0";position:absolute;top:6px;right:20px;font-family:"Outfit",sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;color:#538AAE;pointer-events:none}
 /* Ver12.118.0：練習モードの帯（いちばん上。押せない） */
 #pmBar{position:fixed;top:0;left:0;right:0;z-index:2000;background:#E67E22;color:#fff;font-size:12px;font-weight:700;line-height:16px;text-align:center;padding:3px 6px;pointer-events:none;letter-spacing:.02em}
 html.pm body{padding-top:22px}
@@ -1184,7 +1199,7 @@ html[data-fs] #rWrap .month .arrows{flex:none}
 </style>
 </head>
 <body>
-<!-- 看護師当番 スマホアプリ「当番」 Ver12.171.0（当番表・申し込み・希望・アンケート）。GitHub Pages に toban.html として置きます -->
+<!-- 看護師当番 スマホアプリ「当番」 Ver12.177.0（当番表・申し込み・希望・アンケート）。GitHub Pages に toban.html として置きます -->
 <div id="rWrap"><div id="rApp"><div class="msg">読み込んでいます…</div></div><div class="sheet-bg" id="sheetBg"></div><div class="sheet" id="sheet"></div><div class="confirm" id="confirm"></div></div>
 <div id="wWrap" style="display:none"><div id="wApp"><div class="msg">読み込んでいます…</div></div></div>
 <div id="regBar" style="display:none"><button onclick="regPortal()">スタッフアプリ（入口アプリ）に登録する</button><br>スマホのカメラでQRコードを読んだ人用です。<br>押したあと、スタッフアプリで「QRコードを読んでください」と出るときは、<br>スタッフアプリを開き、その中のカメラでQRカードを読み取ってください<br><a href="#" onclick="regDone();return false">スタッフアプリから開けるようになった人は、ここを押すとこのボタンが消えます</a><br>（このボタンは、QRコードをはじめて読んでから10分たつと出なくなります）</div>
@@ -1225,7 +1240,7 @@ const ContentService={MimeType:{JSON:1}, createTextOutput(s){ return {setMimeTyp
  * スプレッドシートの「拡張機能 → Apps Script」に貼り付けて使います。
  * ファイルはこのコード（コード.gs）だけです。看護師さんのスマホアプリ「当番」は GitHub Pages（toban.html）に置き、ここを呼びます。
  */
-const VER = '12.164.0';
+const VER = '12.174.0';
 const SH = {nurses:'看護師', wishes:'希望', months:'受付', roster:'当番表', survey:'アンケート', changes:'当番の変更', jchg:'事務の当番の変更', frames:'カレンダーの枠', duty:'カレンダー用当番表', calstaff:'カレンダーの担当者', clerks:'事務', jroster:'事務の当番表', leave:'休み', calreq:'カレンダーからの申請'};
 const HEAD = {
   nurses: ['id','名前','合言葉','有効','早出','CS','入れない曜日（早出）','特別に入れる日','入れない曜日（CS）','リーダー（休みの許可）'],
@@ -1588,17 +1603,21 @@ function nextWish_(rows){
   const L = rows.filter(r => { const o = openOf_(r); return o && now < o; }).sort((a, b) => a[0] < b[0] ? -1 : 1);
   return L.length ? {ym:L[0][0], open:openOf_(L[0]).toISOString(), deadline:iso_(L[0][1])} : null;
 }
-/* 院長・アプリ管理者のQR用：来月から3か月分の、希望の受付のようす（送った人の数だけ。名前は出さない） */
+/* 院長・アプリ管理者のQR用：来月から3か月分の、希望の受付のようす（送った人の数と、Ver12.174.0〜 だれが送ったか・希望なしか・まだか。希望の中身は出さない） */
 function wishState_(){
   const now = new Date(), ym0 = today_().slice(0,7), rows = read_('months'), W = read_('wishes');
-  const ids = read_('nurses').filter(r => r[3] === '1').map(r => r[0]);   /* テスト用の人は数えない */
+  const NR = read_('nurses').filter(r => r[3] === '1');   /* テスト用の人は数えない */
+  const ids = NR.map(r => r[0]);
   return [1,2,3].map(i => ymAdd_(ym0, i)).map(ym => {
     const m = rows.find(r => r[0] === ym);
     if (!m) return {ym:ym, st:'none'};
     const o = openOf_(m), dl = new Date(m[1]);
-    const sent = {}; W.forEach(r => { if (r[0] === ym && r[4] === 'sent') sent[r[1]] = 1; });
-    return {ym:ym, st:(o && now < o) ? 'before' : (now > dl ? 'closed' : 'open'), open:o ? o.toISOString() : '', deadline:iso_(m[1]),
-            sent:ids.filter(id => sent[id]).length, total:ids.length};
+    const sent = {}, cnt = {}; W.forEach(r => { if (r[0] !== ym) return; if (r[4] === 'sent') sent[r[1]] = 1; else if (r[3]) cnt[r[1]] = (cnt[r[1]] || 0) + 1; });
+    const st = (o && now < o) ? 'before' : (now > dl ? 'closed' : 'open');
+    const res = {ym:ym, st:st, open:o ? o.toISOString() : '', deadline:iso_(m[1]), sent:ids.filter(id => sent[id]).length, total:ids.length};
+    /* Ver12.174.0：だれが送ったか（ok＝希望あり、zero＝希望なしで送った、no＝まだ）。名前だけで、希望の中身は返さない（院長が決めた） */
+    if (st !== 'before') res.who = NR.map(r => ({name:r[1], s:!sent[r[0]] ? 'no' : (cnt[r[0]] ? 'ok' : 'zero')}));
+    return res;
   });
 }
 
@@ -2861,7 +2880,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && Da
 /* ===== Ver12.141.0：アプリを自動で新しい版にする（院長が決めた）。
    開いたとき・アプリにもどったとき（1時間に1回まで）と、開いたままなら3時間ごとに、同じ置き場所（GitHub Pages）の toban.html の版数をたしかめる。
    版数がちがえば、入力中・窓を開いている間は待ってから読み直す。GASには何も送らない。合言葉などは送らない */
-const UPD_VER = '12.171.0'; let updLast = 0;
+const UPD_VER = '12.177.0'; let updLast = 0;
 function updBusy(){ const a = document.activeElement; return !!(document.querySelector('#sheet.show, #confirm.show, #ntf, #dayPop.show') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))); }
 function updCheck(force){
   if (DEMO || location.protocol !== 'https:' || document.hidden) return;
@@ -3218,7 +3237,7 @@ demoBar(); regBar(); pmBar();
 /* ===== 当番表・申し込み ===== */
 (function(){
 
-const APP_VER = '12.171.0';
+const APP_VER = '12.177.0';
 const DOW = ['日','月','火','水','木','金','土'];
 let SL = ['E','C','C2'];   /* Ver12.158.0：事務の当番表を見ているときは ['E','I','C']（早出・入力・会計） */
 const KEYS = {E:['eId','early'], C:['cId','cs'], C2:['c2Id','cs2'], I:['iId','input']};
@@ -3449,7 +3468,11 @@ function wishBox(){
     else if (w.st === 'before') t = '<b style="color:#4C7590">受付前</b><span>'+md(w.open)+'から　しめきり '+md(w.deadline)+'</span>';
     else if (w.st === 'closed') t = '<b style="color:#7A6A5A">しめきり済み</b><span>送った人 '+n(w.sent)+'/'+n(w.total)+'</span>';
     else t = '<b style="color:#B3261E">準備がまだです</b><span>院長のPCで当番管理を開くと準備されます</span>';
-    return '<div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><span style="min-width:4.2em;color:#214B68">'+(+w.ym.slice(5,7))+'月の希望</span>'+t+'</div>';
+    /* Ver12.174.0：だれが送ったか・希望なしか・まだかを名前で出す（希望の中身は出さない。院長が決めた） */
+    const W = (w.st === 'open' || w.st === 'closed') && Array.isArray(w.who) ? w.who.filter(x => x && typeof x.name === 'string') : null;
+    const grp = (lab, col, k) => { const L = W.filter(x => x.s === k); return L.length ? '<div class="wsw"><b style="color:'+col+'">'+lab+'（'+L.length+'）</b><span>'+L.map(x => esc(x.name)).join('、')+'</span></div>' : ''; };
+    const who = W ? '<div class="wswho">'+grp('まだ', '#B3261E', 'no')+grp('希望あり', '#1F7A4D', 'ok')+grp('希望なし', '#4C7590', 'zero')+'</div>' : '';
+    return '<div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><span style="min-width:4.2em;color:#214B68">'+(+w.ym.slice(5,7))+'月の希望</span>'+t+'</div>'+who;
   };
   return '<div class="wishst" style="margin:10px 4px 0;padding:8px 11px;border-radius:10px;background:rgba(255,255,255,.72);color:#3D5A6E;font-size:calc(12.5px*var(--fs,1));line-height:1.75">'+L.map(row).join('')+'</div>';
 }
@@ -4431,14 +4454,14 @@ window.R = {show(t){ tab = t; if (D) render(); }, restart(){ D = null; DM = null
 /* ===== 希望・アンケート ===== */
 (function(){
 
-const APP_VER = '12.171.0';
+const APP_VER = '12.177.0';
 const DOW = ['日','月','火','水','木','金','土'];
 /* 希望は日ごとに2文字：[早出][CS]（'a'＝避けたい、'n'＝入れない、'-'＝なし） */
 const PENS = [['aE','早出を避けたい'],['aC','CSを避けたい'],['nE','早出に入れない'],['nC','CSに入れない']];
 const normW = v => v === 'avoid' ? 'aa' : v === 'no' ? 'nn' : String(v || '');
 const okW = v => /^[-an]{2}$/.test(v) && v !== '--';
 const cntW = (v, ch) => { v = normW(v); return okW(v) ? (v[0] === ch) + (v[1] === ch) : 0; };
-let KEY = '', D = null, tab = 'wish', mi = 0, ri = 0, pen = 'aE', edit = {}, dirty = false, busy = false;
+let KEY = '', D = null, tab = 'wish', mi = 0, ri = 0, pen = 'aE', edit = {}, dirty = false, busy = false, noW = false, noBak = null;   /* noW：「この月は特に希望なし」を選んでいる（Ver12.175.0） */
 
 const pad = n => ('0'+n).slice(-2);
 const pd = s => { const a = s.split('-').map(Number); return new Date(a[0], a[1]-1, a[2]); };
@@ -4479,7 +4502,11 @@ function pickMonth(){
 function loadEdit(){
   const m = D.months[mi]; edit = {}; dirty = false; if (!m) return;
   Object.keys(D.wishes).forEach(ds => { const v = normW(D.wishes[ds]); if (ds.slice(0,7) === m.ym && okW(v)) edit[ds] = v; });
+  noW = !!(D.sent[m.ym] && !Object.keys(edit).length); noBak = null;   /* 希望なしで送ってある月は、選んだままで出す */
 }
+/* Ver12.175.0：送ってある希望と同じかどうか（同じなら「送りました」のまま） */
+function wishSig(o){ return JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]])); }
+function savedSig(ym){ const o = {}; Object.keys(D.wishes).forEach(ds => { const v = normW(D.wishes[ds]); if (ds.slice(0,7) === ym && okW(v)) o[ds] = v; }); return wishSig(o); }
 
 function render(){
   let h = '<div class="head'+(BK ? ' bk' : '')+'">'+bkHtml()+'<div class="hello"><span><b>'+esc(D.name)+'</b>'+(D.pv ? '<span class="tst">見るだけ</span>' : ' さん<span class="role">（看護師）</span>')+'</span><button class="fsTop" aria-label="文字の大きさ" onclick="fsOpen()"><span class="s">あ</span><span class="b">あ</span></button></div>';
@@ -4506,7 +4533,7 @@ function wishView(){
   const left = Math.ceil((new Date(dl.getFullYear(),dl.getMonth(),dl.getDate()) - new Date(new Date().toDateString())) / 86400000);
   let st;
   if (!open) st = '<span class="chip closed">受付は終わりました</span><span>'+(nextTxt() ? esc(nextTxt()) : '見るだけです')+'</span>';
-  else if (D.sent[m.ym] && !dirty) st = '<span class="chip ok">✓ 送りました</span><span>しめきり '+dtx+' まで直せます</span>';
+  else if (D.sent[m.ym] && !dirty) st = '<span class="chip ok">'+(Object.keys(edit).length ? '✓ 送りました' : '✓ 希望なしで送りました')+'</span><span>しめきり '+dtx+' まで直せます</span>';   /* Ver12.174.0：希望を1つも入れずに送ったときは「希望なしで送りました」 */
   else st = '<span class="chip warn">'+(left>0 ? 'しめきりまで あと<span class="num">'+left+'</span>日' : '今日がしめきり')+'</span><span>'+dtx+'　'+(D.sent[m.ym]?'直した分は未送信':'未送信')+'</span>';
   const lim = m.cfg.limits || {}, nw0 = noWorst(m.ym), y = m.ym.slice(0,4);
   const qBox = (cls, label, sub, usedN, max) => {
@@ -4516,7 +4543,7 @@ function wishView(){
   let h = monthBar(m.ym, mi, D.months.length, 'mv') + '<div class="status">'+st+'</div>'
     + '<div class="quota">'+qBox('no','入れない枠（早出・CS）','続く3か月',nw0.n,lim.no)+'</div></div>';
   // カレンダー
-  h += '<div class="calwrap"><div class="wk">'+DOW.map((x,i)=>'<div class="s'+i+'">'+x+'</div>').join('')+'</div><div class="cal">';
+  h += '<div class="calwrap"><div class="wk">'+DOW.map((x,i)=>'<div class="s'+i+'">'+x+'</div>').join('')+'</div><div class="cal'+(noW && open ? ' nw' : '')+'">';
   const days = m.cfg.days || [];
   if (days.length) for (let i=0;i<pd(days[0].d).getDay();i++) h += '<div class="d blank"></div>';
   days.forEach(x => {
@@ -4528,18 +4555,20 @@ function wishView(){
   h += '</div><div class="legend"><span><i></i>重い当番の日（土曜と水曜のCS・月曜と連休明けの早出）</span><span><i class="off"></i>休診</span></div><div class="legend" style="padding-top:0"><span><span class="lk aE">△</span>早出を避けたい</span><span><span class="lk aC">△</span>CSを避けたい</span><span><span class="lk nE">×</span>早出に入れない</span><span><span class="lk nC">×</span>CSに入れない</span></div></div>';
   if (open){
     const na = Object.values(edit).reduce((a,v)=>a+cntW(v,'a'),0);
-    h += '<p class="howto">下で種類を選んでから日付を押してください。もう一度押すと消えます。<br>避けたい枠は、少なく書くほど通りやすくなります。</p>'
-      + '<div class="dock"><div class="pens">'
+    h += '<p class="howto">'+(noW ? '「この月は特に希望なし」を選んでいます。'+(D.sent[m.ym] && !dirty ? '' : '「希望なしで送る」を押すと確定します。')+'<br>希望を入れるときは、もう一度「この月は特に希望なし」を押してください。' : '下で種類を選んでから日付を押してください。もう一度押すと消えます。<br>避けたい枠は、少なく書くほど通りやすくなります。<br>希望がない月は「この月は特に希望なし」を押してから送ってください。')+'</p>'
+      + '<div class="dock"><div class="pens'+(noW ? ' nw' : '')+'">'
       + '<div class="ph E">早出</div><div class="ph C">CS</div>'
       + PENS.map(([k])=>'<button data-pen="'+k+'" class="'+(k[0]==='a'?'pa':'pn')+' s'+k[1]+(pen===k?' on':'')+'"><b>'+(k[0]==='a'?'△':'×')+'</b>'+(k[0]==='a'?'避けたい':'入れない')+'</button>').join('')
-      + '</div><p class="tip">避けたい <b>'+na+'</b> 枠</p>'
-      + '<button class="send" id="send"'+((dirty||!D.sent[m.ym]) && !busy ? '' : ' disabled')+'>'+(busy?'送っています…':(D.sent[m.ym]&&!dirty?'送りました':'送る'))+'</button></div>';
+      + '</div><div class="tipRow"><p class="tip">避けたい <b>'+na+'</b> 枠</p>'
+      + '<button class="nowish'+(noW ? ' on' : '')+'" id="noWish"'+(busy ? ' disabled' : '')+'>'+(noW ? '✓ ' : '')+'この月は特に希望なし</button></div>'   /* Ver12.175.0：押すと日付が灰色になり、「送る」で確定（ほかの希望と同じ流れ。院長が決めた）。もう一度押すと、もどる */
+      + '<button class="send" id="send"'+((dirty||!D.sent[m.ym]) && !busy ? '' : ' disabled')+'>'+(busy?'送っています…':(D.sent[m.ym]&&!dirty?'送りました':(noW?'希望なしで送る':'送る')))+'</button></div>';
   }
   return h;
 }
 function tapDay(ds){
   const m = D.months[mi]; if (!m || !isOpen(m)) return;
   const x = (m.cfg.days||[]).find(d=>d.d===ds); if (!x || x.off) return;
+  if (noW){ toast('「この月は特に希望なし」を選んでいます。もう一度押すと、日付を選べます'); return; }
   const kind = pen[0]==='a' ? 'a' : 'n', t = pen[1], i = t==='E' ? 0 : 1;
   if ((t==='E' && x.e === false) || (t==='C' && x.c === false)){ toast('この日は'+(t==='E'?'早出':'CS')+'がありません'); return; }
   const arr = (edit[ds] || '--').split('');
@@ -4552,6 +4581,19 @@ function tapDay(ds){
   const code = arr.join(''); if (code === '--') delete edit[ds]; else edit[ds] = code;
   dirty = true; render();
 }
+/* Ver12.175.0：「この月は特に希望なし」は、押しただけでは送らない。日付が灰色になり、「送る」で確定（院長が決めた）。
+   もう一度押すと、押す前に入れていた印にもどる。Ver12.174.0 の「押すとすぐ送る（確かめの窓）」はやめた */
+function toggleNoWish(){
+  const m = D.months[mi]; if (!m || busy || !isOpen(m)) return;
+  if (!noW){
+    /* Ver12.177.0：希望を入れてあるときは、「この月は特に希望なし」を押したときに確かめる（送るときではなく。院長が決めた） */
+    const n = Object.keys(edit).length;
+    if (n && !confirm((+m.ym.slice(5,7))+'月を「希望なし」にします。\n入れてある希望（'+n+'日分）は消えます。よろしいですか？\n（このあと「希望なしで送る」を押すと確定します）')) return;
+    noBak = edit; edit = {}; noW = true;
+  }
+  else { noW = false; edit = noBak || {}; noBak = null; }
+  dirty = wishSig(edit) !== savedSig(m.ym); render();
+}
 function send(){
   const m = D.months[mi]; if (!m || busy) return;
   busy = true; render();
@@ -4559,7 +4601,7 @@ function send(){
     busy = false;
     if (!r.ok){ toast(r.error); render(); return; }
     Object.keys(D.wishes).forEach(ds => { if (ds.slice(0,7) === m.ym) delete D.wishes[ds]; });
-    Object.assign(D.wishes, edit); D.sent[m.ym] = r.savedAt; dirty = false; render(); toast('送りました');
+    Object.assign(D.wishes, edit); D.sent[m.ym] = r.savedAt; dirty = false; noBak = null; render(); toast('送りました');
   }).withFailureHandler(() => { busy = false; render(); toast('送れませんでした。電波のよいところでもう一度押してください'); }).saveWishes(KEY, m.ym, edit);
 }
 
@@ -4638,6 +4680,7 @@ document.addEventListener('click', e => {
   else if (t.dataset.mv){ if (dirty && !confirm('送っていない変更があります。送らずに月を変えますか？')) return; mi += +t.dataset.mv; loadEdit(); render(); }
   else if (t.dataset.rv){ ri += +t.dataset.rv; render(); }
   else if (t.dataset.pen){ pen = t.dataset.pen; render(); }
+  else if (t.id === 'noWish'){ toggleNoWish(); }
   else if (t.dataset.q){
     const q = t.dataset.q, v = t.dataset.v;
     if (q === 'pair' || q === 'row') svDraft[q] = v;
