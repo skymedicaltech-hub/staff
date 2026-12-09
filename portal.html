@@ -429,7 +429,7 @@
 /* =========================================================
    スカイ スタッフアプリ(入口アプリ)
    ========================================================= */
-const VERSION = 'Ver3.14.1';
+const VERSION = 'Ver3.15.1';
 // GASのアドレスは、同じ場所に置く portal-config.js に書きます(このファイルには書きません)。
 // portal-config.js が無い・空欄のときは、見本データで動きます。
 const GAS_URL = (typeof window.PORTAL_GAS_URL === 'string' && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(window.PORTAL_GAS_URL.trim())) ? window.PORTAL_GAS_URL.trim() : '';
@@ -1258,8 +1258,135 @@ if ('serviceWorker' in navigator && location.protocol === 'https:'){
   navigator.serviceWorker.register('portal-sw.js', { scope: './portal' }).catch(() => {});
 }
 
+/* ---------- 季節の演出(Ver3.15.0〜。院長の依頼 2026-12-09) ----------
+   アプリを開いたときに1回だけ、数秒、画面に降らせる(操作のじゃまをしない=さわれない板の上に描く)。
+   ・クリスマス(12/24・25)=雪+サンタさんとトナカイ  ・正月(1/1〜1/3)=紙ふぶき+門松とだるま
+   ・仕事納め・仕事始め=紙ふぶき+ひとこと(日づけは年ごとに SEASON_DAYS に書く。書いていない年は出ない)
+   日づけはスマホの時計で見る。外の画像・部品は使わない(ここで描く)。どこへも送らない・覚えない。
+   「視差効果を減らす」(動きを減らす設定)のスマホでは出さない。試すとき:アドレスに ?fx=snow / confetti / osame / hajime */
+const SEASON_DAYS = {   // 仕事納め・仕事始め(院長に聞いた日づけ。毎年、次の年の分を足す)
+  '2026-12-29': { fx:'confetti', msg:'1年間おつかれさまでした' },   // 仕事納め
+  '2027-01-04': { fx:'confetti', msg:'今年もよろしくお願いします' }  // 仕事始め
+};
+/* Ver3.15.1〜 絵(院長の依頼):クリスマス=サンタさんとトナカイが横切る/正月=門松とだるまが下から出る。
+   どれもここで描いた絵(外の画像は読まない)。さわれない(pointer-events:none)。演出といっしょに消える */
+const SEASON_SVG = {
+  sleigh: '<svg viewBox="0 0 300 110" width="270" height="99" xmlns="http://www.w3.org/2000/svg">'
+    + '<line x1="126" y1="60" x2="258" y2="56" stroke="#8A5A2B" stroke-width="2"/>'
+    + '<circle cx="50" cy="48" r="19" fill="#A9743A"/><path d="M40 33 Q50 24 60 33" stroke="#7C5230" stroke-width="3" fill="none"/>'
+    + '<ellipse cx="92" cy="58" rx="16" ry="19" fill="#D2343A"/><rect x="77" y="62" width="30" height="5" fill="#222"/>'
+    + '<circle cx="96" cy="31" r="11" fill="#F6D3B8"/><ellipse cx="97" cy="40" rx="11" ry="8" fill="#fff"/>'
+    + '<circle cx="93" cy="29" r="1.5" fill="#222"/><circle cx="100" cy="29" r="1.5" fill="#222"/><circle cx="97" cy="34" r="2" fill="#E9A08A"/>'
+    + '<path d="M84 26 Q94 4 111 19 L108 27 Z" fill="#D2343A"/><rect x="83" y="23" width="26" height="6" rx="3" fill="#fff"/><circle cx="113" cy="18" r="4.5" fill="#fff"/>'
+    + '<line x1="101" y1="54" x2="124" y2="60" stroke="#D2343A" stroke-width="8" stroke-linecap="round"/><circle cx="126" cy="60" r="4.5" fill="#fff"/>'
+    + '<path d="M28 88 L28 64 Q28 50 44 56 L108 72 L138 56 Q150 52 148 66 L140 88 Z" fill="#C8262C"/><path d="M34 80 L134 80" stroke="#E7B416" stroke-width="3"/>'
+    + '<path d="M50 88 L50 98 M120 88 L120 98" stroke="#D9A21B" stroke-width="3"/><path d="M22 98 L130 98 Q152 98 152 78" stroke="#D9A21B" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    + '<g fill="#7C5230"><rect x="214" y="70" width="5" height="27"/><rect x="224" y="70" width="5" height="27"/><rect x="244" y="70" width="5" height="27"/><rect x="254" y="70" width="5" height="27"/></g>'
+    + '<ellipse cx="235" cy="62" rx="30" ry="15" fill="#9A6A3C"/><ellipse cx="205" cy="56" rx="5" ry="4" fill="#F3E9DC"/>'
+    + '<path d="M252 56 L268 33 L282 40 L264 66 Z" fill="#9A6A3C"/><path d="M256 50 L268 60" stroke="#D2343A" stroke-width="5" stroke-linecap="round"/><circle cx="262" cy="57" r="3" fill="#E7B416"/>'
+    + '<ellipse cx="267" cy="25" rx="3" ry="6" fill="#7C5230" transform="rotate(-25 267 25)"/><ellipse cx="278" cy="33" rx="13" ry="9" fill="#9A6A3C"/>'
+    + '<circle cx="290" cy="34" r="3.5" fill="#4A2E1A"/><circle cx="279" cy="30" r="1.8" fill="#222"/>'
+    + '<path d="M272 25 L268 8 M270 16 L262 10 M269 11 L275 4 M278 24 L282 8 M281 15 L289 10" stroke="#6B4423" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+  kadomatsu: '<svg viewBox="0 0 100 130" width="92" height="120" xmlns="http://www.w3.org/2000/svg">'
+    + '<g fill="#2F8B4E"><ellipse cx="24" cy="80" rx="18" ry="11"/><ellipse cx="76" cy="80" rx="18" ry="11"/><ellipse cx="50" cy="86" rx="24" ry="10"/><path d="M10 78 L4 60 L20 72 Z M90 78 L96 60 L80 72 Z"/></g>'
+    + '<g fill="#7CC663" stroke="#3E8E3A" stroke-width="2"><polygon points="26,42 38,30 38,96 26,96"/><polygon points="54,36 66,24 66,96 54,96"/><polygon points="40,22 52,8 52,96 40,96"/></g>'
+    + '<path d="M26 62 H38 M54 58 H66 M40 50 H52 M40 76 H52" stroke="#3E8E3A" stroke-width="2"/>'
+    + '<rect x="18" y="90" width="64" height="36" rx="3" fill="#D9B777" stroke="#B08A4A" stroke-width="2"/><path d="M18 100 H82 M18 114 H82" stroke="#8A6A3A" stroke-width="3"/>'
+    + '<circle cx="46" cy="90" r="4" fill="#D2343A"/><circle cx="54" cy="92" r="4" fill="#D2343A"/><circle cx="50" cy="86" r="4" fill="#E9546B"/></svg>',
+  daruma: '<svg viewBox="0 0 100 110" width="96" height="106" xmlns="http://www.w3.org/2000/svg">'
+    + '<ellipse cx="50" cy="60" rx="41" ry="45" fill="#D2343A"/><ellipse cx="50" cy="46" rx="28" ry="22" fill="#FBEAD2"/>'
+    + '<circle cx="39" cy="45" r="7.5" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="61" cy="45" r="7.5" fill="#fff" stroke="#222" stroke-width="2"/>'
+    + '<circle cx="39" cy="45" r="3.6" fill="#222"/><circle cx="61" cy="45" r="3.6" fill="#222"/>'
+    + '<path d="M27 35 Q38 25 47 36 M73 35 Q62 25 53 36" stroke="#222" stroke-width="4.5" fill="none" stroke-linecap="round"/>'
+    + '<path d="M39 59 Q50 53 61 59" stroke="#222" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+    + '<path d="M26 76 Q50 66 74 76" stroke="#E7B416" stroke-width="3" fill="none"/><text x="50" y="98" text-anchor="middle" font-size="19" font-weight="700" fill="#E7B416">福</text></svg>'
+};
+function seasonDeco(kind, DUR, FADE){
+  const box = document.createElement('div'); box.className = 'noprint'; box.setAttribute('aria-hidden', 'true');
+  box.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden';
+  const add = (svg, css) => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;' + css; d.innerHTML = svg; box.appendChild(d); return d; };   // svg は上の決まった絵だけ
+  const W = window.innerWidth;
+  try {
+    if (kind === 'xmas'){
+      const el = add(SEASON_SVG.sleigh, 'left:0;top:17%;filter:drop-shadow(0 3px 5px rgba(20,60,100,.35))');
+      el.animate([{ transform:'translate(-290px,26px)' }, { transform:'translate(' + (W * 0.35) + 'px,0)', offset:0.45 }, { transform:'translate(' + (W + 30) + 'px,-34px)' }],
+                 { duration: DUR - 500, delay: 250, fill:'both', easing:'linear' });
+    } else if (kind === 'ny'){
+      const up = [{ transform:'translateY(150px)' }, { transform:'translateY(-8px)', offset:0.7 }, { transform:'translateY(0)' }];
+      const k = add(SEASON_SVG.kadomatsu, 'left:14px;bottom:calc(18px + env(safe-area-inset-bottom));filter:drop-shadow(0 3px 5px rgba(20,60,100,.3))');
+      const d = add(SEASON_SVG.daruma, 'right:14px;bottom:calc(18px + env(safe-area-inset-bottom));filter:drop-shadow(0 3px 5px rgba(20,60,100,.3))');
+      k.animate(up, { duration:700, delay:150, fill:'both', easing:'ease-out' });
+      d.animate(up, { duration:700, delay:400, fill:'both', easing:'ease-out' });
+      box.animate([{ opacity:1 }, { opacity:0 }], { duration: FADE, delay: DUR - FADE, fill:'forwards' });
+    }
+  } catch(e){}
+  document.body.appendChild(box);
+  return box;
+}
+function seasonToday(){
+  const t = params.get('fx');
+  if (t === 'snow') return { fx:'snow', deco:'xmas' };
+  if (t === 'confetti') return { fx:'confetti', deco:'ny' };
+  if (t === 'osame') return { fx:'confetti', msg:'1年間おつかれさまでした' };
+  if (t === 'hajime') return { fx:'confetti', msg:'今年もよろしくお願いします' };
+  const d = new Date(), m = d.getMonth() + 1, day = d.getDate();
+  const key = d.getFullYear() + '-' + String(m).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+  if (Object.prototype.hasOwnProperty.call(SEASON_DAYS, key)) return SEASON_DAYS[key];
+  if (m === 12 && (day === 24 || day === 25)) return { fx:'snow', deco:'xmas' };
+  if (m === 1 && day <= 3) return { fx:'confetti', deco:'ny' };
+  return null;
+}
+function seasonPlay(){
+  let sea = null;
+  try { sea = seasonToday(); } catch(e){}
+  if (!sea) return;
+  try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch(e){}
+  const cv = document.createElement('canvas');
+  cv.className = 'noprint'; cv.setAttribute('aria-hidden', 'true');
+  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40';
+  const ctx = cv.getContext && cv.getContext('2d');
+  if (!ctx) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let W = 0, H = 0;
+  const fit = () => { W = window.innerWidth; H = window.innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  fit(); document.body.appendChild(cv);
+  let msgEl = null;
+  if (sea.msg){
+    msgEl = document.createElement('div'); msgEl.className = 'noprint';
+    msgEl.style.cssText = 'position:fixed;left:0;right:0;top:36%;text-align:center;pointer-events:none;z-index:41;padding:0 14px;transition:opacity .9s';
+    const sp = document.createElement('span'); sp.textContent = sea.msg;   // 文は textContent で入れる
+    sp.style.cssText = 'display:inline-block;padding:12px 20px;background:rgba(18,50,74,.78);color:#fff;font-weight:700;font-size:calc(21px*var(--fs,1));line-height:1.4';
+    msgEl.appendChild(sp); document.body.appendChild(msgEl);
+  }
+  const snow = sea.fx === 'snow', N = snow ? 55 : 70, DUR = sea.deco ? 6200 : 5200, FADE = 1000;
+  const decoEl = sea.deco ? seasonDeco(sea.deco, DUR, FADE) : null;
+  const COL = ['#E9546B', '#F6AD3C', '#FFE14D', '#5FBF7F', '#4DA3E0', '#B48BE0', '#FFFFFF'];
+  const R = () => Math.random();
+  const P = Array.from({ length:N }, () => ({ x:R() * W, y:-R() * H * 0.9 - 10, r: snow ? 2 + R() * 3.5 : 5 + R() * 5,
+    vy: snow ? 45 + R() * 60 : 110 + R() * 130, sw: 10 + R() * 25, ph: R() * 6.28, rot: R() * 6.28, vr: (R() - 0.5) * 8, c: COL[(R() * COL.length) | 0] }));
+  const t0 = performance.now(); let last = t0;
+  function end(){ try { cv.remove(); if (msgEl) msgEl.remove(); if (decoEl) decoEl.remove(); } catch(e){} window.removeEventListener('resize', fit); }
+  function tick(now){
+    const t = now - t0, dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (t > DUR) return end();
+    const a = t > DUR - FADE ? (DUR - t) / FADE : 1;
+    if (msgEl && t > DUR - FADE) msgEl.style.opacity = '0';
+    ctx.clearRect(0, 0, W, H); ctx.globalAlpha = a;
+    P.forEach(p => {
+      p.y += p.vy * dt; p.rot += p.vr * dt;
+      const x = p.x + Math.sin(p.ph + t / 700) * p.sw;
+      if (snow){ ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.shadowColor = 'rgba(60,110,160,.45)'; ctx.shadowBlur = 3; ctx.beginPath(); ctx.arc(x, p.y, p.r, 0, 6.2832); ctx.fill(); }
+      else { ctx.save(); ctx.translate(x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r * 0.35 * (0.4 + Math.abs(Math.cos(p.rot * 1.7))), p.r * 2, p.r * 0.9); ctx.restore(); }
+    });
+    requestAnimationFrame(tick);
+  }
+  window.addEventListener('resize', fit);
+  requestAnimationFrame(tick);
+  setTimeout(end, DUR + 1500);   // 画面が裏にあって動かなかったときも、必ず片づける
+}
+
 /* ---------- 開始 ---------- */
-if (params.get('admin')) renderAdminMoved(); else start(false);
+if (params.get('admin')) renderAdminMoved(); else { start(false); seasonPlay(); }
 </script>
 </body>
 </html>
