@@ -1136,7 +1136,7 @@ html.zoomed #rWrap{touch-action:auto}
 #rWrap .wishst .wsw b{flex:none;min-width:5.6em;font-weight:700}
 
 /* 右上の版数 */
-#rWrap .hello::after,#wWrap .hello::after{content:"Ver 12.178.0";position:absolute;top:6px;right:20px;font-family:"Outfit",sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;color:#538AAE;pointer-events:none}
+#rWrap .hello::after,#wWrap .hello::after{content:"Ver 12.180.0";position:absolute;top:6px;right:20px;font-family:"Outfit",sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;color:#538AAE;pointer-events:none}
 /* Ver12.118.0：練習モードの帯（いちばん上。押せない） */
 #pmBar{position:fixed;top:0;left:0;right:0;z-index:2000;background:#E67E22;color:#fff;font-size:12px;font-weight:700;line-height:16px;text-align:center;padding:3px 6px;pointer-events:none;letter-spacing:.02em}
 html.pm body{padding-top:22px}
@@ -1199,7 +1199,7 @@ html[data-fs] #rWrap .month .arrows{flex:none}
 </style>
 </head>
 <body>
-<!-- 看護師当番 スマホアプリ「当番」 Ver12.178.0（当番表・申し込み・希望・アンケート）。GitHub Pages に toban.html として置きます -->
+<!-- 看護師当番 スマホアプリ「当番」 Ver12.180.0（当番表・申し込み・希望・アンケート）。GitHub Pages に toban.html として置きます -->
 <div id="rWrap"><div id="rApp"><div class="msg">読み込んでいます…</div></div><div class="sheet-bg" id="sheetBg"></div><div class="sheet" id="sheet"></div><div class="confirm" id="confirm"></div></div>
 <div id="wWrap" style="display:none"><div id="wApp"><div class="msg">読み込んでいます…</div></div></div>
 <div id="regBar" style="display:none"><button onclick="regPortal()">スタッフアプリ（入口アプリ）に登録する</button><br>スマホのカメラでQRコードを読んだ人用です。<br>押したあと、スタッフアプリで「QRコードを読んでください」と出るときは、<br>スタッフアプリを開き、その中のカメラでQRカードを読み取ってください<br><a href="#" onclick="regDone();return false">スタッフアプリから開けるようになった人は、ここを押すとこのボタンが消えます</a><br>（このボタンは、QRコードをはじめて読んでから10分たつと出なくなります）</div>
@@ -1236,7 +1236,7 @@ const Utilities={formatDate(d,tz,f){ const p=n=>('0'+n).slice(-2); const ds=d.ge
 const ContentService={MimeType:{JSON:1}, createTextOutput(s){ return {setMimeType(){ return {getContent(){ return s; }}; }}; }};
 
 /**
- * 看護師当番 スマホアプリ用 GAS  Ver12.155.0（当番管理・スマホアプリ「当番」と同じ版数）
+ * 看護師当番 スマホアプリ用 GAS  Ver12.178.0（当番管理・スマホアプリ「当番」と同じ版数）
  * スプレッドシートの「拡張機能 → Apps Script」に貼り付けて使います。
  * ファイルはこのコード（コード.gs）だけです。看護師さんのスマホアプリ「当番」は GitHub Pages（toban.html）に置き、ここを呼びます。
  */
@@ -2894,7 +2894,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && Da
 /* ===== Ver12.141.0：アプリを自動で新しい版にする（院長が決めた）。
    開いたとき・アプリにもどったとき（1時間に1回まで）と、開いたままなら3時間ごとに、同じ置き場所（GitHub Pages）の toban.html の版数をたしかめる。
    版数がちがえば、入力中・窓を開いている間は待ってから読み直す。GASには何も送らない。合言葉などは送らない */
-const UPD_VER = '12.178.0'; let updLast = 0;
+const UPD_VER = '12.180.0'; let updLast = 0;
 function updBusy(){ const a = document.activeElement; return !!(document.querySelector('#sheet.show, #confirm.show, #ntf, #dayPop.show') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))); }
 function updCheck(force){
   if (DEMO || location.protocol !== 'https:' || document.hidden) return;
@@ -3251,7 +3251,7 @@ demoBar(); regBar(); pmBar();
 /* ===== 当番表・申し込み ===== */
 (function(){
 
-const APP_VER = '12.178.0';
+const APP_VER = '12.180.0';
 const DOW = ['日','月','火','水','木','金','土'];
 let SL = ['E','C','C2'];   /* Ver12.158.0：事務の当番表を見ているときは ['E','I','C']（早出・入力・会計） */
 const KEYS = {E:['eId','early'], C:['cId','cs'], C2:['c2Id','cs2'], I:['iId','input']};
@@ -4468,7 +4468,7 @@ window.R = {show(t){ tab = t; if (D) render(); }, restart(){ D = null; DM = null
 /* ===== 希望・アンケート ===== */
 (function(){
 
-const APP_VER = '12.178.0';
+const APP_VER = '12.180.0';
 const DOW = ['日','月','火','水','木','金','土'];
 /* 希望は日ごとに2文字：[早出][CS]（'a'＝避けたい、'n'＝入れない、'-'＝なし） */
 const PENS = [['aE','早出を避けたい'],['aC','CSを避けたい'],['nE','早出に入れない'],['nC','CSに入れない']];

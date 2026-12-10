@@ -9,7 +9,7 @@
 <body>
 <script>
 'use strict';
-/* 当番アプリ「数字の部品」 toban-badge.html  Ver12.173.0
+/* 当番アプリ「数字の部品」 toban-badge.html  Ver12.180.0（中身が最後に変わった版）
    スタッフアプリ（入口アプリ portal.html）が、同じ置き場所で見えない枠（iframe）として開く。
    当番アプリの下のタブに出る赤い数字の合計を数えて、親のページへ数字だけを渡す（連携8-4）。
    ・渡すもの：{type:'staff-badge', from:'toban', v:1, state, counts:{'toban.html':数}}（数は 0〜99）。名前・合言葉・中身は渡さない
@@ -18,9 +18,12 @@
    ・「見た」しるし（toban_seen）は当番アプリのものを読むだけ（書かない）。当番アプリで見たら数字も消える
    ・この部品が覚えるのは toban_bd（数える材料の番号と時刻だけ。名前・合言葉・中身は入れない）
    ・同じ置き場所のページの枠の中でだけ動く（じかに開いたとき・よその場所の枠では、GASに聞かず、何も送らない）
-   ・記録（console）には何も残さない */
+   ・記録（console）には何も残さない
+   ・【大事】数え方は、当番アプリ（gas/当番表.html の badges()）と同じにしてある。当番アプリの数え方を変えたら、ここの pick()・count() も直す。
+     テスト t143 が、同じデータで当番アプリのタブの数字の合計と、この部品の数字が同じかを確かめる（片方だけ直すと止まる）
+   ・Ver12.180.0：0にするのは「このQRコードは使えません」のときだけ。ほかのエラー（混んでいる・練習モードの切りかわりなど）では、前の数字をそのまま出す */
 (function(){
-  const FILE = 'toban.html', BD = 'toban_bd', WAIT = 20000, OLD = 45 * 86400000;
+  const FILE = 'toban.html', BD = 'toban_bd', WAIT = 20000, OLD = 45 * 86400000, BADQR = 'このQRコードは使えません';   /* GAS の BAD_KEY の文のはじめ */
   /* 守り：同じ置き場所のページの枠の中だけ */
   let inFrame = false;
   try { inFrame = window.parent !== window && window.parent.location.origin === location.origin; } catch(e){ inFrame = false; }
@@ -93,7 +96,11 @@
       .then(r => {
         busy = false;
         if (ls('toban_k') !== k) return;   /* 聞いている間に、QRを読み直した */
-        if (!r || r.ok !== true){ cacheDrop(); send('bad', 0); return; }
+        if (!r || r.ok !== true){
+          if (r && typeof r.error === 'string' && r.error.indexOf(BADQR) === 0){ cacheDrop(); send('bad', 0); return; }   /* QRを止めた・作り直した */
+          const c2 = cacheGet(kh); if (c2) send('cache', count(shape(c2.o))); else send('off', 0);   /* そのほかのエラー：前の数字のまま */
+          return;
+        }
         const o = pick(r); cachePut(kh, o); send('ok', count(o));
       })
       .catch(() => { busy = false; if (!cacheGet(kh)) send('off', 0); });
