@@ -1135,8 +1135,18 @@ html.zoomed #rWrap{touch-action:auto}
 #rWrap .wishst .wsw{display:flex;gap:8px;align-items:baseline}
 #rWrap .wishst .wsw b{flex:none;min-width:5.6em;font-weight:700}
 
+/* ---- Ver12.182.0：代わってもらう相手を選ぶ（はじめは「みんなに出す」） ---- */
+.confirm .gvT{font-size:calc(14px*var(--fs,1));font-weight:700;color:#27475F;margin:12px 2px -6px}
+.confirm .pick.gv{max-height:40vh;overflow:auto}
+.confirm .pick.gv button{font-size:calc(16px*var(--fs,1));padding:12px 6px}
+/* Ver12.184.0：「みんなに出す」はいつも右下（名前の数が偶数でも右の列に置く。院長の依頼） */
+.confirm .pick.gv button.gvAll{grid-column:2}
+/* Ver12.185.0：入れない人は名前を出して押せなくし、理由を小さく書く */
+.confirm .pick.gv button.gvNo{background:#EEF1F4;border-color:#E1E6EB;color:#9AA6B0;line-height:1.25}
+.confirm .pick.gv button.gvNo small{display:block;font-size:calc(11.5px*var(--fs,1));font-weight:600;color:#B05C5C;margin-top:3px}
+
 /* 右上の版数 */
-#rWrap .hello::after,#wWrap .hello::after{content:"Ver 12.180.0";position:absolute;top:6px;right:20px;font-family:"Outfit",sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;color:#538AAE;pointer-events:none}
+#rWrap .hello::after,#wWrap .hello::after{content:"Ver 12.187.0";position:absolute;top:6px;right:20px;font-family:"Outfit",sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;color:#538AAE;pointer-events:none}
 /* Ver12.118.0：練習モードの帯（いちばん上。押せない） */
 #pmBar{position:fixed;top:0;left:0;right:0;z-index:2000;background:#E67E22;color:#fff;font-size:12px;font-weight:700;line-height:16px;text-align:center;padding:3px 6px;pointer-events:none;letter-spacing:.02em}
 html.pm body{padding-top:22px}
@@ -1199,7 +1209,7 @@ html[data-fs] #rWrap .month .arrows{flex:none}
 </style>
 </head>
 <body>
-<!-- 看護師当番 スマホアプリ「当番」 Ver12.180.0（当番表・申し込み・希望・アンケート）。GitHub Pages に toban.html として置きます -->
+<!-- 看護師当番 スマホアプリ「当番」 Ver12.187.0（当番表・申し込み・希望・アンケート）。GitHub Pages に toban.html として置きます -->
 <div id="rWrap"><div id="rApp"><div class="msg">読み込んでいます…</div></div><div class="sheet-bg" id="sheetBg"></div><div class="sheet" id="sheet"></div><div class="confirm" id="confirm"></div></div>
 <div id="wWrap" style="display:none"><div id="wApp"><div class="msg">読み込んでいます…</div></div></div>
 <div id="regBar" style="display:none"><button onclick="regPortal()">スタッフアプリ（入口アプリ）に登録する</button><br>スマホのカメラでQRコードを読んだ人用です。<br>押したあと、スタッフアプリで「QRコードを読んでください」と出るときは、<br>スタッフアプリを開き、その中のカメラでQRカードを読み取ってください<br><a href="#" onclick="regDone();return false">スタッフアプリから開けるようになった人は、ここを押すとこのボタンが消えます</a><br>（このボタンは、QRコードをはじめて読んでから10分たつと出なくなります）</div>
@@ -1236,11 +1246,11 @@ const Utilities={formatDate(d,tz,f){ const p=n=>('0'+n).slice(-2); const ds=d.ge
 const ContentService={MimeType:{JSON:1}, createTextOutput(s){ return {setMimeType(){ return {getContent(){ return s; }}; }}; }};
 
 /**
- * 看護師当番 スマホアプリ用 GAS  Ver12.178.0（当番管理・スマホアプリ「当番」と同じ版数）
+ * 看護師当番 スマホアプリ用 GAS  Ver12.181.0（当番管理・スマホアプリ「当番」と同じ版数）
  * スプレッドシートの「拡張機能 → Apps Script」に貼り付けて使います。
  * ファイルはこのコード（コード.gs）だけです。看護師さんのスマホアプリ「当番」は GitHub Pages（toban.html）に置き、ここを呼びます。
  */
-const VER = '12.178.0';
+const VER = '12.181.0';
 const SH = {nurses:'看護師', wishes:'希望', months:'受付', roster:'当番表', survey:'アンケート', changes:'当番の変更', jchg:'事務の当番の変更', frames:'カレンダーの枠', duty:'カレンダー用当番表', calstaff:'カレンダーの担当者', clerks:'事務', jroster:'事務の当番表', leave:'休み', calreq:'カレンダーからの申請'};
 const HEAD = {
   nurses: ['id','名前','合言葉','有効','早出','CS','入れない曜日（早出）','特別に入れる日','入れない曜日（CS）','リーダー（休みの許可）'],
@@ -1438,8 +1448,9 @@ const J_SLOT = {E:['early','eId','eAt'], I:['input','iId','iAt'], L:['late','lId
 /* Ver12.159.0：事務のだれか1人が休んだ日（受理された全日の休み。テスト用の人・無効の人は数えない）は、入力の当番がない（院長が決めた）。
    入っていた名前は消さずにかくすだけ（休みを取り消したら、元の名前で入力がもどる）。日付の一覧（{ds:true}）を返す */
 function jNoInput_(){
-  const M = leaveMen_(), out = {};
-  read_('leave').map(leaveObj_).forEach(o => { const p = M['j:'+o.pid]; if (o.grp === 'j' && o.state === 'ok' && o.part === 'all' && p && p.active && !p.test) out[o.ds] = true; });
+  const M = leaveMen_(), out = {}, cfg = leaveCfg_();
+  /* Ver12.181.0：半日の日（水曜・土曜・臨時の午後休診）は、午前休も一日休みと同じ＝入力なし（院長が決めた） */
+  read_('leave').map(leaveObj_).forEach(o => { const p = M['j:'+o.pid]; if (o.grp === 'j' && o.state === 'ok' && (o.part === 'all' || (o.part === 'am' && halfDs_(o.ds, cfg))) && p && p.active && !p.test) out[o.ds] = true; });
   return out;
 }
 /* ---- Ver11.3.0：事務の当番がない日（休診日）の決まり。スマホ・院長のPC・カレンダーで同じにする ----
@@ -2555,7 +2566,7 @@ function leaveOn_(grp, pid, ds, slot, C){
   C = C || {};
   const L = C.L || (C.L = read_('leave').map(leaveObj_).filter(o => o.state === 'wait' || o.state === 'ok'));
   const o = L.find(x => x.grp === grp && x.pid === pid && x.ds === ds); if (!o) return null;
-  if (grp === 'j' && slot === 'I') return o.part === 'all' ? o : null;   /* Ver12.158.0：事務の入力は全日の休みだけ止める（午前休・午後休・時間休なら入れる） */
+  if (grp === 'j' && slot === 'I') return (o.part === 'all' || (o.part === 'am' && halfDs_(ds, C.cfg || (C.cfg = leaveCfg_())))) ? o : null;   /* Ver12.158.0：事務の入力は全日の休みだけ止める（午前休・午後休・時間休なら入れる）。Ver12.181.0：半日の日は午前休も止める */
   { const mk = lvMk_(o); if (mk) return mk.indexOf(slot === 'E' ? 'E' : 'C') > 0 ? o : null; }   /* Ver12.75.0：時間休・Ver12.77.0：看護師の不可の印は、不可にした当番だけ */
   if (o.part === 'all') return o;   /* Ver12.75.0：時間休は、不可にした当番だけ */
   if (grp === 'n') return (slot === 'E' ? o.part === 'am' : true) ? o : null;
@@ -2894,7 +2905,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && Da
 /* ===== Ver12.141.0：アプリを自動で新しい版にする（院長が決めた）。
    開いたとき・アプリにもどったとき（1時間に1回まで）と、開いたままなら3時間ごとに、同じ置き場所（GitHub Pages）の toban.html の版数をたしかめる。
    版数がちがえば、入力中・窓を開いている間は待ってから読み直す。GASには何も送らない。合言葉などは送らない */
-const UPD_VER = '12.180.0'; let updLast = 0;
+const UPD_VER = '12.187.0'; let updLast = 0;
 function updBusy(){ const a = document.activeElement; return !!(document.querySelector('#sheet.show, #confirm.show, #ntf, #dayPop.show') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))); }
 function updCheck(force){
   if (DEMO || location.protocol !== 'https:' || document.hidden) return;
@@ -3251,7 +3262,7 @@ demoBar(); regBar(); pmBar();
 /* ===== 当番表・申し込み ===== */
 (function(){
 
-const APP_VER = '12.180.0';
+const APP_VER = '12.187.0';
 const DOW = ['日','月','火','水','木','金','土'];
 let SL = ['E','C','C2'];   /* Ver12.158.0：事務の当番表を見ているときは ['E','I','C']（早出・入力・会計） */
 const KEYS = {E:['eId','early'], C:['cId','cs'], C2:['c2Id','cs2'], I:['iId','input']};
@@ -3815,7 +3826,7 @@ function pickBoss(ds, t){
   const other = t === 'C' ? 'C2' : t === 'C2' ? 'C' : null, oid = (!isC && other) ? (holder(ds, other) || '') : '';
   /* いま出している当番表の人たちのうち、入れられる人だけ（同じ種類の当番にもう入っている人・その日に休み〈申請中も〉の人・その当番ができない人は出さない。Ver12.22.0） */
   const d0 = dayOf(ds) || {}, sameIds = (isC ? [] : (t === 'E' ? [] : ['cId','c2Id'])).map(k => d0[k]).filter(x => x && x !== cur);
-  const offIds = lvOk(isC ? 'j' : 'n').concat(lvPend(isC ? 'j' : 'n')).filter(o => o.ds === ds && (isC && t === 'I' ? o.part === 'all' : (!lvMk(o) || lvMk(o).indexOf(t === 'E' ? 'E' : 'C') > 0))).map(o => o.pid);   /* Ver12.158.0：事務の入力は全日の休みだけ止める */   /* Ver12.75.0・12.77.0：不可の印は不可にした当番だけ */
+  const offIds = lvOk(isC ? 'j' : 'n').concat(lvPend(isC ? 'j' : 'n')).filter(o => o.ds === ds && (isC && t === 'I' ? (o.part === 'all' || (o.part === 'am' && halfOn(ds))) : (!lvMk(o) || lvMk(o).indexOf(t === 'E' ? 'E' : 'C') > 0))).map(o => o.pid);   /* Ver12.158.0：事務の入力は全日の休みだけ止める */   /* Ver12.75.0・12.77.0：不可の印は不可にした当番だけ */
   const list = ((side ? (DM.other && DM.other.nurses) : DM.nurses) || []).filter(n => n.id !== oid && (n.id === cur || (sameIds.indexOf(n.id) < 0 && offIds.indexOf(n.id) < 0 && !n.test && (isC || (t === 'E' ? n.canE !== false : n.canC !== false)))));
   const close = () => { el.classList.remove('show'); bg.classList.remove('show'); };
   const ask = id => {
@@ -3881,11 +3892,48 @@ function tapSlot(ds, t){
 function dblSlot(ds, t){
   if (pendingOn(ds, t)){ toast('申し込み中です。取り消すときは「通知」から。'); return; }
   const id = holder(ds, t);
-  if (id === D.me.id){ askConfirm({kind:'give', ds, slot:t, to:''}, 'この当番を、だれかに代わってもらいますか？', 'みんなに出して、いちばん先に「代わる」を押した人に決まります。'); return; }
+  if (id === D.me.id){ askGive(ds, t); return; }
   if (!can(D.me, t)){ toast(SNAME[t]+'に入らない設定なので、代われません。'); return; }
   if (!dowOK(D.me, ds, t)){ toast(DOW[pd(ds).getDay()]+'曜日の'+SNAME[t]+'は入れない設定なので、代われません。'); return; }
   if (otherCS(t) && holder(ds, otherCS(t)) === D.me.id){ toast('この日のCSに、もう入っています。'); return; }
   askConfirm({kind:'take', ds, slot:t, to:id}, holderName(ds,t)+' さんの当番を、代わってあげますか？');
+}
+/* Ver12.182.0：代わってもらうとき、相手を指定することもできる（院長が決めた）。はじめは「みんなに出す」（今までどおり）。
+   名前を選ぶと、その人だけに届き、その人が「OK」を押すと決まる（GASは前から相手つきの「代わってもらう」を受け付ける＝変えていない）。
+   出す名前：その当番に入れる人（早出/CSに入る設定・入れない曜日でない・同じ日のもう1つのCSに入っていない・その日に休み〈申請中も〉でない・テスト用どうし）。自分は出さない */
+function giveCands(ds, t){
+  const other = otherCS(t), oid = other ? holder(ds, other) : '';
+  const off = lvOk('n').concat(lvPend('n')).filter(o => o.ds === ds && (!lvMk(o) || lvMk(o).indexOf(TY(t) === 'E' ? 'E' : 'C') > 0)).map(o => o.pid);
+  /* Ver12.185.0：入れない人も名前は出し、押せなくして理由を書く（院長の依頼） */
+  const pend = lvPend('n').filter(o => o.ds === ds).map(o => o.pid);
+  return (D.nurses || []).filter(n => n.id !== D.me.id && n.active !== false && !!n.test === !!D.me.test).map(n => {
+    const why = off.indexOf(n.id) >= 0 ? (pend.indexOf(n.id) >= 0 ? '休みを申請中' : '休み')
+      : !can(n, t) ? 'この日は'+SNAME[t]+'に入らない設定'   /* Ver12.186.0：院長の依頼で「この日は」を付けた */
+      
+      : !dowOK(n, ds, t) ? DOW[pd(ds).getDay()]+'曜日は入れない'
+      : n.id === oid ? 'この日のCSに入っている' : '';
+    return {id:n.id, name:n.name, why};
+  });
+}
+function askGive(ds, t){
+  const el = document.getElementById('confirm'), bg = document.getElementById('sheetBg');
+  const C = giveCands(ds, t); let to = '';
+  const draw = () => {
+    const nm = to ? (nurse(to) || {}).name || '' : '';
+    el.innerHTML = '<div class="ct">この当番を、だれかに代わってもらいますか？</div>'
+      + '<div class="summary">'+effHtml({kind:'give', from:D.me.id, to:'', ds, slot:t}, D.me.id)
+      + '<div class="eff">'+(to ? esc(nm)+'さんだけに送ります。'+esc(nm)+'さんが「OK」を押すと決まります。' : 'みんなの「通知」に出て、いちばん先に「代わる」を押した人に決まります。')+'</div></div>'
+      + '<div class="gvT">だれに頼みますか？</div><div class="pick gv">'
+      + C.map(n => n.why ? '<button class="gvNo" disabled>'+esc(n.name)+'<small>'+esc(n.why)+'</small></button>' : '<button data-gv="'+esc(n.id)+'"'+(to === n.id ? ' class="on"' : '')+'>'+esc(n.name)+'</button>').join('')
+      + '<button data-gv="" class="gvAll'+(to ? '' : ' on')+'">誰かに依頼</button></div>'   /* Ver12.187.0：「みんなに出す」を「誰かに依頼」に（院長の依頼） */   /* Ver12.183.0：「みんなに出す」は最後に（院長の依頼）。はじめに選ばれているのは今までどおり「みんなに出す」 */
+      + '<div class="btns"><button class="b-no" id="cfNo">やめる</button><button class="b-ok" id="cfOk">送る</button></div>';
+    el.querySelectorAll('[data-gv]').forEach(b => b.onclick = () => { to = b.dataset.gv; draw(); });
+    el.querySelector('#cfNo').onclick = () => { close(); sel = null; render(); };
+    el.querySelector('#cfOk').onclick = () => { close(); sel = null; render(); ask({kind:'give', ds, slot:t, to}); };
+  };
+  const close = () => { el.classList.remove('show'); bg.classList.remove('show'); };
+  bg.onclick = () => { close(); sel = null; render(); };
+  draw(); el.classList.add('show'); bg.classList.add('show');
 }
 /* 送るかどうかを聞く（画面の下に出す） */
 function askConfirm(req, title, note){
@@ -3904,7 +3952,7 @@ function ask(req){
   google.script.run.withSuccessHandler(r => {
     busy = false;
     if (!r || !r.ok){ toast(r && r.error || '送れませんでした'); return; }
-    toast(req.kind === 'give' ? '代わってくれる人をさがしています。' : '申し込みました。返事を待ってください。'); load(false);
+    toast(req.kind === 'give' && !req.to ? '代わってくれる人をさがしています。' : '申し込みました。返事を待ってください。'); load(false);
   }).withFailureHandler(() => { busy = false; toast('送れませんでした。電波のよいところで、もう一度。'); }).askChange(KEY, req);
 }
 
@@ -3947,6 +3995,7 @@ const LV_TYPE = {paid:'有給', absent:'欠勤', sick:'病欠'};
 const LV_ST = {wait:'許可待ち', ok:'受理', ng:'許可されませんでした', cancel:'取り消し'};
 const lvTabOn = () => !!(DM && DM.leave && !DM.viewer && !DM.pv && !side && !DM.stale);
 const lvWaitN = () => (DM && DM.leave && DM.leave.leader && !side) ? (DM.leave.wait || []).length : 0;
+const halfOn = ds => [3,6].indexOf(pd(ds).getDay()) >= 0 || ((DM && DM.leave && DM.leave.half) || []).indexOf(ds) >= 0;   /* Ver12.182.0：半日の日（水曜・土曜・臨時の午後休診） */
 const lvOk = g => ((DM && DM.leave && DM.leave.ok) || []).filter(o => !g || o.grp === g);
 const lvPend = g => ((DM && DM.leave && DM.leave.pend) || []).filter(o => !g || o.grp === g);
 /* 当番表に出す休み。受理＝「休」、申請中＝「休み申請中」。どちらの人も、その時間の当番には入れない（交代もできない） */
@@ -4468,7 +4517,7 @@ window.R = {show(t){ tab = t; if (D) render(); }, restart(){ D = null; DM = null
 /* ===== 希望・アンケート ===== */
 (function(){
 
-const APP_VER = '12.180.0';
+const APP_VER = '12.187.0';
 const DOW = ['日','月','火','水','木','金','土'];
 /* 希望は日ごとに2文字：[早出][CS]（'a'＝避けたい、'n'＝入れない、'-'＝なし） */
 const PENS = [['aE','早出を避けたい'],['aC','CSを避けたい'],['nE','早出に入れない'],['nC','CSに入れない']];
